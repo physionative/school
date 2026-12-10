@@ -4051,7 +4051,7 @@
       });
       html += '</div>';
 
-      // ---------- ขวา: รายเดือน + รายการล่าสุด ----------
+      // ---------- ขวา: รายเดือน ----------
       html += '<div class="d-flex flex-column gap-3">';
 
       var locationsSet = {};
@@ -4095,25 +4095,6 @@
       for (var mi = 0; mi < 12; mi++) { html += '<td>' + (monthTotals[mi] > 0 ? monthTotals[mi] : '-') + '</td>'; }
       html += '<td>' + grandTotalMonth + '</td></tr></tfoot></table></div></div>';
 
-      var latest20 = filtered.slice().reverse().slice(0, 20);
-      html += '<div class="sd-card"><div class="sd-card-h"><h6><i class="fas fa-history me-2"></i>รายการกายภาพบำบัด 20 รายล่าสุด</h6></div>';
-      if (latest20.length === 0) {
-        html += '<div class="sd-empty">ไม่พบข้อมูล</div>';
-      } else {
-        html += '<div class="sd-scroll table-responsive" style="max-height:380px;"><table class="sd-table"><thead><tr><th>วันที่</th><th>ชื่อ-นามสกุล</th><th>กีฬา</th><th class="text-center">แห่ง</th><th>ส่วนที่เจ็บ</th></tr></thead><tbody>';
-        latest20.forEach(function(row) {
-          var injuryText = row['การบาดเจ็บ'] ? String(row['การบาดเจ็บ']).trim() : '';
-          var isNew = injuryText.indexOf('การบาดเจ็บใหม่') !== -1;
-          var partVal = row['ส่วนที่ได้รับบาดเจ็บ'] || row['ส่วนที่เจ็บ'] || row['ตำแหน่งที่ได้รับบาดเจ็บ'] || '-';
-          html += '<tr><td class="text-nowrap">' + escapeHtml(row['วันที่รักษา'] || '-') + '</td>' +
-            '<td><span class="fw-semibold">' + escapeHtml(row['ชื่อ - นามสกุล'] || '-') + '</span> ' +
-              '<span class="sd-badge ' + (isNew ? 'no' : 'gray') + '" style="margin:0 0 0 4px;">' + (isNew ? 'ใหม่' : 'ติดตาม') + '</span></td>' +
-            '<td>' + escapeHtml(row['ประเภทกีฬา'] || '-') + '</td>' +
-            '<td class="text-center"><span class="sd-badge" style="margin:0;">' + escapeHtml(row['แห่ง'] || '-') + '</span></td>' +
-            '<td class="text-muted wrap">' + escapeHtml(partVal) + '</td></tr>';
-        });
-        html += '</tbody></table></div>';
-      }
       html += '</div></div></div>';
 
       el('dashboard-dynamic-content').innerHTML = html;
