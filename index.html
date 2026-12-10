@@ -1,4 +1,4 @@
-<!DOCTYPE html> 
+<!DOCTYPE html>
 <html lang="th">
 <head>
   <meta charset="UTF-8">
@@ -31,11 +31,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ศูนย์ฝึกกีฬาเยาวชนกรุงเทพมหานคร (โรงเรียนกีฬากรุงเทพมหานคร)</title>
   
-  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- ต่อเซิร์ฟเวอร์ล่วงหน้า (เปิดหน้าเร็วขึ้น) -->
+  <link rel="preconnect" href="https://script.google.com" crossorigin>
+  <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-  <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js"></script>
+  <!-- ฟอนต์และไอคอนโหลดแบบไม่บล็อกหน้า (หน้าแสดงก่อน ฟอนต์/ไอคอนตามมา) -->
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet"><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet"></noscript>
+  <script defer src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   
   <style>
     :root { 
@@ -53,18 +62,18 @@
     }
     
     * { font-family: 'Sarabun', sans-serif !important; }
-    .fas, .far, .fab, .fa-solid, .fa-regular, .fa-brands { font-family: "Font Awesome 6 Free", "Font Awesome 6 Brands" !important; }
+    .fas, .far, .fab{ font-family: "Font Awesome 6 Free", "Font Awesome 6 Brands" !important; }
 
     body { background-color: var(--bg-color); color: var(--text-color); transition: all 0.3s ease; }
     .hidden { display: none !important; }
     
-    .bg-primary { background-color: var(--primary-color) !important; }
+    
     .text-primary { color: var(--primary-color) !important; }
     .btn-primary { background-color: var(--primary-color) !important; border-color: var(--primary-color) !important; color: white !important;}
     .btn-primary:hover { background-color: var(--primary-hover) !important; border-color: var(--primary-hover) !important; }
 
     .header-logo-img { width: 68px; height: 68px; object-fit: contain; }
-    .preview-box { width: 80px; height: 80px; object-fit: contain; border: 1px solid #ddd; border-radius: 6px; padding: 4px; background: #fff; }
+    
 
     .navbar-nav .nav-link { color: #ffffff !important; transition: background .2s; }
     .navbar-nav .nav-link:hover, .navbar-nav .nav-link.active { background-color: rgba(255,255,255,0.15); }
@@ -90,8 +99,8 @@
     .sb-me .av { width: 32px; height: 32px; border-radius: 50%; background: var(--primary-color); color: #fff; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; flex: none; }
     .sb-me .nm { font-weight: 600; line-height: 1.25; word-break: break-word; }
     .sb-me .rl { font-size: 11.5px; color: #f2c94c; }
-    .sidebar a.sb-home { justify-content: center; border: 1px solid rgba(255,255,255,.16); margin-bottom: 10px; font-weight: 600; color: #fff; }
-    .sidebar a.sb-home i { color: #fff; }
+    
+    
     .sb-nav { flex: 1; }
     .sidebar a.sb-logout { margin-top: 12px; color: #ff8a8a; border-top: 1px solid rgba(255,255,255,.1); border-radius: 0 0 10px 10px; padding-top: 12px; }
     .sidebar a.sb-logout i { color: #ff8a8a; }
@@ -103,7 +112,7 @@
       .sidebar { width: 100%; min-width: 100%; height: auto; position: static; } 
     }
     
-    .fc { background: white; padding: 10px; border-radius: 8px; }
+    
 
     /* ===== หน้าจัดการบุคลากร (สไตล์เรียบ ทางการ) ===== */
     .stf-seg { display: inline-flex; background: #eef1ef; border-radius: 10px; padding: 3px; }
@@ -118,15 +127,14 @@
     .stf-item.on { background: #e8f2ec; border-left-color: var(--primary-color); color: var(--primary-color); font-weight: 700; }
     .stf-count { font-size: 12px; color: #7b857f; background: #f0f2f1; border-radius: 999px; padding: 1px 8px; min-width: 26px; text-align: center; }
     .stf-item.on .stf-count { background: #fff; color: var(--primary-color); }
-    .ua-wrap { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 16px; max-width: 1080px; align-items: start; }
-    .ua-wrap .stf-side { max-height: calc(100vh - 190px); overflow-y: auto; }
-    .ua-table { table-layout: fixed; width: 100%; }
-    .ua-table td, .ua-table th { overflow: hidden; text-overflow: ellipsis; }
-    .ua-table .btn { padding: 3px 8px; font-size: 13px; white-space: nowrap; }
-    .ua-top { max-width: 1080px; }
-    @media (max-width: 991px) { .ua-wrap { grid-template-columns: 1fr; } .ua-wrap .stf-side { max-height: none; } }
-    .stu-sport-table thead th { position: sticky; top: 0; background: #fff; z-index: 1; font-size: 12px; border-bottom: 1px solid #e6e9e7; }
-    .stu-sport-table td { border-color: #f0f2f1; }
+    
+    
+    
+    
+    
+    
+    
+    
     /* โทนสีน้ำเงินของหน้าจัดการข้อมูลนักเรียน (แยกจากหน้าบุคลากรที่เป็นโทนเขียว) */
     .stu-theme { --stu: #1f4e9e; --stu-dark: #173c7a; --stu-soft: #e6eefb; --stu-line: #d6e1f3; }
     .stu-theme .stf-seg { background: #e6ecf6; }
@@ -171,14 +179,13 @@
     .lg-pill { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 999px; white-space: nowrap; }
     .lg-in { background: #e6eefb; color: #1f4e9e; } .lg-add { background: #dff3e6; color: #1b6a3d; } .lg-edit { background: #fbf0d3; color: #8a6410; }
     .lg-del { background: #fde6e6; color: #b3363a; } .lg-perm { background: #ece8fa; color: #5a46b0; }
-    .ua-wrap2 { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 16px; align-items: start; }
-    .ua-wrap2 .stf-side { max-height: calc(100vh - 230px); overflow-y: auto; }
-    @media (max-width: 991px) { .ua-wrap2 { grid-template-columns: 1fr; } .ua-wrap2 .stf-side { max-height: none; } }
+    
+    
     .ua-av { width: 34px; height: 34px; border-radius: 50%; color: #fff; font-weight: 700; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; flex: none; }
-    .ua-count { border: 1px solid #d5dbe6; background: #f4f6fa; color: #6b778c; border-radius: 999px; padding: 3px 14px; font-size: 13px; white-space: nowrap; }
-    .ua-count.has { background: #eaf5ee; border-color: #cbe5d6; color: #2f7d57; font-weight: 600; }
-    .ua-count:hover { filter: brightness(.96); }
-    .ua-t td { padding: 9px 12px; }
+    
+    
+    
+    
     .sd-inforow { display: block; padding: 9px 0; border-bottom: 1px solid #eef2f8; font-size: 14px; line-height: 1.5; }
     .sd-inforow:last-child { border-bottom: 0; }
     .sd-inforow span { display: block; color: #6b778c; font-size: 12.5px; } .sd-inforow strong { display: block; color: #1b2a47; font-weight: 600; text-align: left; overflow-wrap: anywhere; }
@@ -271,12 +278,12 @@
     .stf-loc-bar { display: block; text-align: center; font-size: 12px; font-weight: 700; letter-spacing: .03em; padding: 4px 0; margin: 8px -8px -10px; border-radius: 0 0 11px 11px; }
 
     /* หน้าเลือกแผนก (หน้าบุคลากรสาธารณะ) */
-    .stf-landing-title { font-size: 17px; font-weight: 700; color: var(--primary-color); border-left: 4px solid #f2c94c; padding-left: 10px; margin: 8px 0 10px; }
-    .stf-dept-card { width: 100%; height: 100%; min-height: 96px; display: flex; flex-direction: column; justify-content: space-between; text-align: left; gap: 10px; background: #fff; border: 1px solid #e3e8e5; border-radius: 12px; padding: 14px 16px; cursor: pointer; transition: all .15s; }
-    .stf-dept-card:hover { border-color: var(--primary-color); box-shadow: 0 6px 16px rgba(10,88,51,.12); transform: translateY(-2px); }
-    .stf-dept-name { font-size: 16px; font-weight: 700; color: #1f2a24; line-height: 1.3; }
-    .stf-dept-count { font-size: 22px; font-weight: 700; color: var(--primary-color); line-height: 1; }
-    .stf-dept-count small { font-size: 12.5px; font-weight: 500; color: #7b857f; }
+
+    
+    
+    
+    
+    
 
     /* หน้าบุคลากรสาธารณะ */
     .stf-pub-title { font-size: 17px; font-weight: 700; color: var(--primary-color); border-left: 4px solid #f2c94c; padding-left: 12px; margin-bottom: 10px; }
@@ -344,10 +351,10 @@
     #schoolBannerCarousel .carousel-caption { left: 0; right: 0; bottom: 0; background: linear-gradient(to top, rgba(0,0,0,.72), rgba(0,0,0,0)); border-radius: 0; padding: 40px 6% 18px; text-align: left; }
     #schoolBannerCarousel .carousel-caption h3 { font-size: clamp(18px, 2.4vw, 28px); margin-bottom: 4px; }
     #schoolBannerCarousel .carousel-caption p { font-size: clamp(13px, 1.5vw, 16px); margin: 0; }
-    .pub-quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 18px; }
-    .pub-quick a { display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid #e3e8e5; border-radius: 12px; padding: 12px 14px; text-decoration: none; color: #1f2a24; font-weight: 600; font-size: 14.5px; transition: all .18s; }
-    .pub-quick a:hover { border-color: var(--primary-color); box-shadow: 0 6px 16px rgba(10,88,51,.12); transform: translateY(-2px); }
-    .pub-quick .qi { width: 40px; height: 40px; border-radius: 10px; background: #e8f2ec; color: var(--primary-color); display: inline-flex; align-items: center; justify-content: center; font-size: 17px; flex: none; }
+    
+    
+    
+    
     .pub-sec { max-width: 1140px; margin: 0 auto; padding: 26px 12px 6px; }
     .pub-sec-h { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 16px; }
     .pub-sec-h h5 { margin: 0; font-size: clamp(17px, 2vw, 20px); font-weight: 700; color: var(--primary-color); border-left: 4px solid #f2c94c; padding-left: 12px; line-height: 1.3; }
@@ -359,22 +366,22 @@
     .news-card-hover p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
     .pub-footer { background: #0a3d24; color: #cfe3d7; border-top: 3px solid #f2c94c; }
     .pub-footer p { font-size: 13.5px; line-height: 1.7; }
-    [data-theme="dark"] .pub-header, [data-theme="dark"] .pub-quick a { background: #1b1f1d; border-color: #2b322e; color: #e8ece9; }
+    [data-theme="dark"] .pub-header{ background: #1b1f1d; border-color: #2b322e; color: #e8ece9; }
     [data-theme="dark"] .pub-title small { color: #e8ece9; }
     @media (max-width: 991px) {
       .pub-nav .navbar-nav { padding-bottom: 8px; }
       .pub-nav .navbar-nav .nav-link { padding: 10px 12px !important; border-radius: 8px; }
       .pub-nav .navbar-nav .nav-link.active::after { display: none; }
-      .pub-quick { grid-template-columns: repeat(2, 1fr); }
+      
     }
     @media (max-width: 575px) {
       body { font-size: 15px; }
       .pub-header .header-logo-img { width: 56px; height: 56px; }
       .pub-header .container { padding-top: 8px; padding-bottom: 8px; }
       .pub-sub { font-size: 12px; }
-      .pub-quick { gap: 8px; }
-      .pub-quick a { padding: 10px; font-size: 13.5px; gap: 8px; }
-      .pub-quick .qi { width: 34px; height: 34px; font-size: 15px; }
+      
+      
+      
       .pub-sec { padding: 20px 12px 4px; }
       .news-card-hover > img { height: 170px !important; }
       #schoolBannerCarousel .carousel-control-prev, #schoolBannerCarousel .carousel-control-next { width: 12%; }
@@ -392,11 +399,11 @@
     .pub-topbar a { color: #cfe3d7; text-decoration: none; }
     .pub-topbar a:hover { color: #f2c94c; }
     .pub-topbar .tb-r { display: flex; flex-wrap: wrap; gap: 4px 16px; }
-    .pub-notice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; background: #fff8e1; border: 1px solid #f0dc9a; border-left: 5px solid #f2c94c; border-radius: 12px; padding: 14px 18px; margin-top: 16px; }
-    .pub-notice .nt { font-size: 16.5px; font-weight: 700; color: #5b4300; line-height: 1.4; }
-    .pub-notice .ns { font-size: 14px; color: #5c4a12; }
-    .pub-notice .btn { font-size: 14px; font-weight: 700; border-radius: 8px; }
-    .pub-notice .btn-outline-success { background: #fff; }
+    
+    
+    
+    
+    
     .pub-sports { background: #fff; border: 1px solid #e3e8e5; border-radius: 12px; padding: 16px; display: flex; flex-wrap: wrap; gap: 8px; }
     .pub-sports span { font-size: 14px; padding: 5px 14px; border: 1px solid #cfe3d6; background: #f3f8f5; color: var(--primary-color); border-radius: 999px; }
     .pub-history { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; background: var(--primary-color); border-bottom: 3px solid #f2c94c; border-radius: 14px; padding: 16px 20px; color: #fff; }
@@ -406,22 +413,22 @@
     .pub-history .btn { background: #f2c94c; color: #1f2a24; font-weight: 700; border-radius: 8px; font-size: 14px; border: 0; }
     .pub-centers .ct-card:hover { transform: none; }
     .pub-centers .ct-row { margin-bottom: 6px; }
-    .pub-centers .ct-more { margin-top: auto; font-size: 13.5px; font-weight: 700; color: var(--c); text-decoration: none; padding-top: 6px; }
+    
     .pub-footer .ft { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px; text-align: left; font-size: 13.5px; line-height: 1.75; }
     .pub-footer .ft b { display: block; font-size: 15.5px; color: #fff; }
     .pub-footer a { color: #f2c94c; text-decoration: none; }
     .pub-footer a:hover { text-decoration: underline; }
-    [data-theme="dark"] .pub-notice { background: #2a2513; border-color: #4a3f1c; }
-    [data-theme="dark"] .pub-notice .nt, [data-theme="dark"] .pub-notice .ns { color: #f3e2a6; }
+    
+    
     [data-theme="dark"] .pub-sports, [data-theme="dark"] .pub-centers .ct-card { background: #1b1f1d; border-color: #2b322e; }
     [data-theme="dark"] .pub-sports span { background: #1f2a24; border-color: #2f4a3a; color: #9fd3b4; }
     [data-theme="dark"] .pub-centers .ct-row { color: #d5dbd7; }
     @media (max-width: 575px) {
       .pub-topbar .tb-l { display: none; }
-      .pub-notice { padding: 12px 14px; }
-      .pub-notice .nt { font-size: 15px; }
-      .pub-notice > div:last-child { width: 100%; display: flex; gap: 8px; }
-      .pub-notice > div:last-child .btn { flex: 1; }
+      
+      
+      
+      
       .pub-history { padding: 14px; }
       .pub-history .btn { width: 100%; }
       .pub-sports { padding: 12px; gap: 6px; }
@@ -430,15 +437,15 @@
 
     /* ===== หน้าแรก: ปรับให้เรียบแบบเว็บหน่วยงาน (ลดการ์ดลอย ไอคอนกล่อง และเส้นขอบซ้าย) ===== */
     #schoolBannerCarousel .carousel-inner { border-radius: 8px !important; }
-    .pub-quick { gap: 0; background: #fff; border: 1px solid #e3e8e5; border-radius: 8px; overflow: hidden; }
-    .pub-quick a { border: 0; border-radius: 0; border-right: 1px solid #e3e8e5; padding: 14px 18px; transform: none !important; box-shadow: none !important; }
-    .pub-quick a:last-child { border-right: 0; }
-    .pub-quick a:hover { background: #f4f8f5; color: var(--primary-color); }
-    .pub-quick .qi { display: none; }
-    .pub-notice { border: 0; border-top: 1px solid #ead9a0; border-bottom: 1px solid #ead9a0; border-radius: 0; background: #fdf8e6; padding: 14px 4px; gap: 18px; flex-wrap: nowrap; }
-    .pub-notice .nd { flex: none; text-align: center; font-size: 13px; color: #6b4a00; line-height: 1.1; padding-right: 18px; border-right: 1px solid #ead9a0; }
-    .pub-notice .nd b { display: block; font-size: 26px; color: #1f2a24; }
-    .pub-notice .nx { flex: 1; min-width: 0; }
+    
+    
+    
+    
+    
+    
+    
+    
+    
     .pub-sec-h { border-bottom: 1px solid #d9dfdb; padding-bottom: 8px; margin-bottom: 18px; align-items: baseline; }
     .pub-sec-h h5 { border-left: 0; padding-left: 0; color: #1f2a24; font-size: clamp(18px, 2vw, 21px); position: relative; }
     .pub-sec-h h5::after { content: ""; position: absolute; left: 0; bottom: -9px; width: 48px; height: 3px; background: var(--primary-color); }
@@ -471,24 +478,24 @@
     .pub-centers .ct-card-h { background: transparent; border-bottom: 1px solid #eef1ef; }
     .pub-centers .ct-num { width: auto; height: auto; background: none; color: var(--c); font-size: 26px; border-radius: 0; }
     .pub-centers .ct-card-t { color: #1f2a24; }
-    [data-theme="dark"] .pub-notice { background: #2a2513; }
-    [data-theme="dark"] .pub-notice .nd b { color: #f3e2a6; }
+    
+    
     [data-theme="dark"] .pub-sec-h { border-color: #2b322e; }
     [data-theme="dark"] .pub-sec-h h5, [data-theme="dark"] .pn-feat, [data-theme="dark"] .pn-item, [data-theme="dark"] .pub-sports span, [data-theme="dark"] .pub-centers .ct-card-t { color: #e8ece9; }
     [data-theme="dark"] .pn-item, [data-theme="dark"] .pub-sports span { border-color: #2b322e; }
     [data-theme="dark"] .pub-history { background: #1b1f1d; color: #e8ece9; border-color: #2b322e; }
-    [data-theme="dark"] .pub-quick a { border-color: #2b322e; }
+    
     @media (max-width: 991px) { .pub-sports { column-count: 3; } }
     @media (max-width: 767px) {
-      .pub-quick { grid-template-columns: repeat(2, 1fr); }
-      .pub-quick a:nth-child(2) { border-right: 0; }
-      .pub-quick a:nth-child(-n+2) { border-bottom: 1px solid #e3e8e5; }
+      
+      
+      
       .pub-sports { column-count: 2; column-gap: 18px; }
     }
     @media (max-width: 575px) {
-      .pub-notice { flex-wrap: wrap; }
-      .pub-notice .nd { padding-right: 14px; }
-      .pub-notice .nx { flex: 1 1 60%; }
+      
+      
+      
       .pn-item img { width: 92px; }
       .pn-item .pn-t { font-size: 14.5px; }
     }
@@ -556,7 +563,7 @@
     .ss-kpi.k2 .ki { background: #fdf3c8; color: #8a6a00; } .ss-kpi.k3 .ki { background: #dde9f7; color: #1f5a96; }
     .ss-kpi.k4 .ki { background: #fbe9d4; color: #9a5510; } .ss-kpi.k5 .ki { background: #d6eeec; color: #1d6f66; }
     .ss-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 14px; margin-bottom: 14px; }
-    .ss-c4 { grid-column: span 4; } .ss-c5 { grid-column: span 5; } .ss-c6 { grid-column: span 6; } .ss-c7 { grid-column: span 7; } .ss-c8 { grid-column: span 8; } .ss-c12 { grid-column: span 12; }
+    .ss-c4 { grid-column: span 4; }  .ss-c6 { grid-column: span 6; }  .ss-c8 { grid-column: span 8; } .ss-c12 { grid-column: span 12; }
     .ss-card { background: #fff; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
     .ss-card-h { padding: 12px 16px; font-weight: 700; font-size: 14.5px; color: var(--g); border-bottom: 1px solid #eef1ef; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: linear-gradient(180deg, #fafcfb, #fff); }
     .ss-card-h i { color: var(--g2); margin-right: 8px; }
@@ -613,7 +620,7 @@
     .ss-empty { text-align: center; color: var(--mut); padding: 40px 10px; }
     .ss-leg2 { display: flex; gap: 16px; font-size: 12.5px; color: var(--mut); margin-bottom: 4px; flex-wrap: wrap; }
     .ss-leg2 i { display: inline-block; width: 18px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
-    @media (max-width: 1100px) { .ss-kpis { grid-template-columns: repeat(3, 1fr); } .ss-c4, .ss-c5, .ss-c6, .ss-c7, .ss-c8 { grid-column: span 12; } .ss-ath { grid-template-columns: 1fr; } .ss-list { max-height: 300px; } }
+    @media (max-width: 1100px) { .ss-kpis { grid-template-columns: repeat(3, 1fr); } .ss-c4, .ss-c6, .ss-c8 { grid-column: span 12; } .ss-ath { grid-template-columns: 1fr; } .ss-list { max-height: 300px; } }
     @media (max-width: 575px) { .ss-kpis { grid-template-columns: repeat(2, 1fr); gap: 8px; } .ss-kpi { padding: 10px; gap: 8px; } .ss-kpi .ki { width: 36px; height: 36px; font-size: 15px; } .ss-kpi .kv { font-size: 18px; } .ss-hero { padding: 14px; } .ss-hero h2 { font-size: 17px; } .ss-filters select { min-width: 0; flex: 1; } .ss-filters { width: 100%; } .ss-minis { grid-template-columns: repeat(2, 1fr); } .ss-tabs { width: 100%; } .ss-tabs button { flex: 1; justify-content: center; padding: 8px 6px; font-size: 13px; } }
 
     /* ===== หลังบ้าน: รองรับมือถือ ===== */
@@ -640,7 +647,7 @@
       .stf-head { flex-wrap: wrap; gap: 6px; }
       .admin-content .table { font-size: 13px; }
       .admin-content .btn { white-space: normal; }
-      .admin-content .modal-dialog { margin: 8px; }
+      
     }
     .admin-content .table-responsive, .stf-panel, .sd-scroll { -webkit-overflow-scrolling: touch; }
     .stf-panel { overflow-x: auto; }
@@ -729,7 +736,7 @@
     #admin-view .ss-hb .f { background: #1b6a3d; } #admin-view .ss-hb .f.neg { background: #b3363a; }
     #admin-view .ss-prof { background: #fff; }
     /* หน้าบุคลากร / ผู้บริหาร: ไม่ลอยตอนชี้ ไม่มีไล่สี */
-    #admin-view .stf-dept-card:hover, #admin-view .stf-exec-card:hover { transform: none; box-shadow: none; border-color: #0a5833; }
+     #admin-view .stf-exec-card:hover { transform: none; box-shadow: none; border-color: #0a5833; }
     #admin-view .stf-exec-card { box-shadow: none; border-radius: 10px; }
     #admin-view .stf-exec-xl { background: #fff; }
     #admin-view .stf-sec-title { background: #f2f4f3; }
@@ -737,14 +744,14 @@
     /* ป้ายสถานะ: สีความหมายชุดเดียว (เขียว=เพิ่ม/ผ่าน, เหลือง=แก้ไข, แดง=ลบ, เทา=อื่น ๆ) */
     #admin-view .lg-in { background: #eef0ef; color: #3b453f; }
     #admin-view .lg-perm { background: #e8eef6; color: #1f4a7a; }
-    #admin-view .ua-count { border-color: #e3e8e5; background: #f6f7f6; color: #5c6660; }
-    #admin-view .ua-count.has { background: #e9f2ec; border-color: #cfe1d5; color: #0a5833; }
+    
+    
     /* สี Bootstrap ในหลังบ้าน ให้เข้าชุด */
-    #admin-view .bg-success { background-color: #0a5833 !important; }
+
     #admin-view .text-success { color: #1b6a3d !important; }
     #admin-view .text-danger { color: #b3363a !important; }
-    #admin-view .bg-info { background-color: #e8eef6 !important; color: #1f4a7a !important; }
-    #admin-view .bg-secondary { background-color: #eef0ef !important; color: #3b453f !important; }
+    
+    
     #admin-view .bg-light { background-color: #fafbfa !important; }
     #admin-view .btn-secondary { background: #fff; color: #1f2a24; border-color: #d5dbd7; }
     #admin-view .btn-secondary:hover { background: #f2f5f3; color: #1f2a24; border-color: #b9c3bd; }
@@ -755,7 +762,7 @@
     #admin-view .alert-warning { background: #fdf8e6; border-color: #ead9a0; color: #5b4300; }
     #admin-view .shadow, #admin-view .shadow-sm { box-shadow: none !important; }
     #admin-view .card.border-0 { border: 1px solid #e3e8e5 !important; }
-    #admin-view .rounded-4, #admin-view .rounded-3 { border-radius: 10px !important; }
+    
     /* ===== ทะเบียนครุภัณฑ์ ===== */
     .as-tabs button { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; }
     .as-table td { vertical-align: middle; }
@@ -770,7 +777,7 @@
     .as-form { max-width: 980px; }
     .as-detail .sd-inforow strong { font-weight: 500; }
     @media (max-width: 767px) { .as-page .sd-tiles-row { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
-    /* ===== แบบฟอร์มโรงเรียน (ใช้ร่วมหน้าเว็บ/หลังบ้าน) ===== */
+    /* ===== แบบฟอร์มโรงเรียน (หลังบ้าน) ===== */
     .fm-tools { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; max-width: 620px; }
     .fm-tools .form-control { flex: 1 1 240px; } .fm-tools .form-select { flex: 0 1 220px; }
     .fm-group { margin-bottom: 22px; }
@@ -954,13 +961,13 @@
     .ap-steps li { counter-increment: ap; position: relative; padding: 12px 0 12px 46px; border-bottom: 1px solid #eef1ef; display: flex; flex-direction: column; }
     .ap-steps li::before { content: counter(ap); position: absolute; left: 0; top: 12px; width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid #0a5833; color: #0a5833; font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 14px; }
     .ap-steps b { font-size: 15.5px; color: #1f2a24; } .ap-steps span { font-size: 14px; color: #5c6660; }
-    .ap-sports { column-count: 2; column-gap: 20px; }
-    .ap-sports span { display: block; break-inside: avoid; border-bottom: 1px solid #eef1ef; padding: 7px 0; font-size: 14.5px; color: #1f2a24; }
+    
+    
     .ap-contact { margin-top: 14px; font-size: 14px; color: #5c6660; }
     .ap-form { margin-top: 28px; background: #fff; border: 1px solid #e3e8e5; border-top: 3px solid #0a5833; border-radius: 8px; padding: 22px 24px; scroll-margin-top: 16px; }
     .ap-form-h { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 18px; }
     [data-theme="dark"] .ap-notice { background: #2a2513; } [data-theme="dark"] .ap-notice .nd b, [data-theme="dark"] .ap-notice .nt, [data-theme="dark"] .ap-notice .ns { color: #f3e2a6; }
-    [data-theme="dark"] .ap-h, [data-theme="dark"] .ap-steps b, [data-theme="dark"] .ap-sports span { color: #e8ece9; }
+    [data-theme="dark"] .ap-h, [data-theme="dark"] .ap-steps b{ color: #e8ece9; }
     [data-theme="dark"] .ap-form { background: #1b1f1d; border-color: #2b322e; color: #e8ece9; }
     @media (max-width: 575px) { .ap-notice { flex-wrap: wrap; } .ap-form { padding: 16px 14px; } }
     /* ===== รับสมัคร: เงื่อนไขรายกีฬา ===== */
@@ -1003,7 +1010,7 @@
     <div class="pub-topbar">
       <div class="container">
         <span class="tb-l">หน่วยงานในสังกัดกรุงเทพมหานคร</span>
-        <span class="tb-r"><a href="tel:022454756"><i class="fas fa-phone me-1"></i>02-245-4756-7</a><a href="mailto:bkkss.admin@gmail.com"><i class="fas fa-envelope me-1"></i>bkkss.admin@gmail.com</a></span>
+        <span class="tb-r"><a href="tel:022454756"><i class="fas fa-phone me-1"></i>02-245-4756</a><a href="mailto:bkkss.admin@gmail.com"><i class="fas fa-envelope me-1"></i>bkkss.admin@gmail.com</a></span>
       </div>
     </div>
 
@@ -1038,7 +1045,6 @@
             <li class="nav-item"><a class="nav-link" href="#" onclick="showPublicSection('news', this)">ข่าวประชาสัมพันธ์</a></li>
             <li class="nav-item"><a class="nav-link" href="#" onclick="showApplicationForm()">สมัครเรียน</a></li>
             <li class="nav-item"><a class="nav-link" href="#" onclick="showPublicSection('contact', this)">ติดต่อเรา</a></li>
-            <li class="nav-item"><a class="nav-link" href="#" onclick="showPublicSection('forms', this)">ดาวน์โหลดแบบฟอร์ม</a></li>
           </ul>
         </div>
       </div>
@@ -1124,7 +1130,7 @@
             </div>
             <div class="row g-3">
               <div class="col-md-4"><div class="ct-card ct-loc-1"><div class="ct-card-h"><span class="ct-num">1</span><div><div class="ct-card-t">ศูนย์ฝึกฯ แห่งที่ 1 · ดินแดง</div><div class="ct-card-s">สาขาหลัก</div></div></div>
-                <div class="ct-card-b"><div class="ct-row"><i class="fas fa-location-dot"></i><span>เลขที่ 4 ถนนมิตรไมตรี แขวงดินแดง เขตดินแดง กรุงเทพมหานคร 10400</span></div><div class="ct-row"><i class="fas fa-phone"></i><span>โทร 02-245-4756-7 · โทรสาร 02-245-4756</span></div></div></div></div>
+                <div class="ct-card-b"><div class="ct-row"><i class="fas fa-location-dot"></i><span>เลขที่ 4 ถนนมิตรไมตรี แขวงดินแดง เขตดินแดง กรุงเทพมหานคร 10400</span></div><div class="ct-row"><i class="fas fa-phone"></i><span>โทร 02-245-4756 · โทรสาร 02-245-4756</span></div></div></div></div>
               <div class="col-md-4"><div class="ct-card ct-loc-2"><div class="ct-card-h"><span class="ct-num">2</span><div><div class="ct-card-t">ศูนย์ฝึกฯ แห่งที่ 2 · ธนบุรี</div><div class="ct-card-s">ศูนย์ฝึกกีฬาเฉลิมพระเกียรติ (ทุ่งครุ)</div></div></div>
                 <div class="ct-card-b"><div class="ct-row"><i class="fas fa-location-dot"></i><span>ถนนพุทธบูชา แขวงบางมด เขตทุ่งครุ กรุงเทพมหานคร 10140</span></div><div class="ct-row"><i class="fas fa-phone"></i><span>โทร 02-427-8002 · โทรสาร 02-427-8001</span></div></div></div></div>
               <div class="col-md-4"><div class="ct-card ct-loc-3"><div class="ct-card-h"><span class="ct-num">3</span><div><div class="ct-card-t">ศูนย์ฝึกฯ แห่งที่ 3 · มีนบุรี</div><div class="ct-card-s">ศูนย์กีฬาเฉลิมพระเกียรติ 72 พรรษา</div></div></div>
@@ -1138,11 +1144,6 @@
       <div id="public-application" class="public-section hidden"></div>
 
       <!-- หน้าข่าวทั้งหมด -->
-      <!-- หน้าดาวน์โหลดแบบฟอร์ม -->
-      <div id="public-forms" class="public-section hidden container pt-3 pb-4">
-         <h4 class="text-primary fw-bold border-bottom pb-2 mb-3" style="font-size:20px;">ดาวน์โหลดแบบฟอร์ม</h4>
-         <div id="public-forms-box"></div>
-      </div>
 
       <div id="public-news" class="public-section hidden container pt-3 pb-4">
          <h4 class="text-primary fw-bold border-bottom pb-2 mb-3" style="font-size:20px;">ข่าวประชาสัมพันธ์</h4>
@@ -1206,7 +1207,7 @@
               <div class="ct-card-h"><span class="ct-num">1</span><div><div class="ct-card-t">ศูนย์ฝึกกีฬาเยาวชนกรุงเทพมหานคร แห่งที่ 1</div><div class="ct-card-s">เขตดินแดง · สาขาหลัก</div></div></div>
               <div class="ct-card-b">
                 <div class="ct-row"><i class="fas fa-location-dot"></i><span>เลขที่ 4 ถนนมิตรไมตรี แขวงดินแดง เขตดินแดง กรุงเทพมหานคร 10400</span></div>
-                <div class="ct-row"><i class="fas fa-phone"></i><span>โทรศัพท์ 02-245-4756-7</span></div>
+                <div class="ct-row"><i class="fas fa-phone"></i><span>โทรศัพท์ 02-245-4756</span></div>
                 <div class="ct-row"><i class="fas fa-fax"></i><span>โทรสาร 02-245-4756</span></div>
                 <div class="ratio ratio-4x3 ct-map">
                   <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3875.17771413547!2d100.55032307420181!3d13.768154196916461!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x30e29e981d219123%3A0x1888adb86ac66ce1!2sBangkok%20Sport%20School!5e0!3m2!1sen!2sth!4v1792139286917!5m2!1sen!2sth" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
@@ -1246,7 +1247,7 @@
       <footer class="pub-footer py-4 mt-auto">
          <div class="container ft">
            <div><b>ศูนย์ฝึกกีฬาเยาวชนกรุงเทพมหานคร (โรงเรียนกีฬากรุงเทพมหานคร)</b>สังกัดสำนักวัฒนธรรม กีฬา และการท่องเที่ยว กรุงเทพมหานคร</div>
-           <div>เลขที่ 4 ถนนมิตรไมตรี แขวงดินแดง เขตดินแดง กรุงเทพฯ 10400<br>โทร 02-245-4756-7 · <a href="mailto:bkkss.admin@gmail.com">bkkss.admin@gmail.com</a> · <a href="https://www.facebook.com/BangkokSportsSchool" target="_blank" rel="noopener">Facebook</a><br>© 2569 สงวนลิขสิทธิ์</div>
+           <div>เลขที่ 4 ถนนมิตรไมตรี แขวงดินแดง เขตดินแดง กรุงเทพฯ 10400<br>โทร 02-245-4756 · <a href="mailto:bkkss.admin@gmail.com">bkkss.admin@gmail.com</a> · <a href="https://www.facebook.com/BangkokSportsSchool" target="_blank" rel="noopener">Facebook</a><br>© 2569 สงวนลิขสิทธิ์</div>
          </div>
       </footer>
     </div>
@@ -1309,7 +1310,7 @@
     </div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
   <script>
     // ---------- รูปสำรอง (SVG ฝังในโค้ด ไม่พึ่งเว็บภายนอก) ----------
     function makePlaceholder(w, h, text) {
@@ -1337,16 +1338,6 @@
         return parts[2].substring(0, 2).padStart(2, '0') + '/' + parts[1].padStart(2, '0') + '/' + year;
       }
       return str; 
-    }
-    function getThaiYear(dateString) {
-      if (!dateString) return 'ไม่มีข้อมูล';
-      var parts = String(dateString).split('T')[0].split('-');
-      if (parts.length >= 3) {
-        var year = parseInt(parts[0], 10);
-        if (year < 2400) year += 543;
-        return year;
-      }
-      return 'ไม่มีข้อมูล';
     }
 
     function getSessionToken() { return sessionStorage.getItem('school_session') || ''; }
@@ -1391,7 +1382,6 @@
 
     var appState = { theme: getStorage('school_theme', 'light'), publicData: null };
     var adminNewsData = [];
-    var adminAchData = [];
     var allStudentData = [];
 
     var NAV_KEY = 'school_nav';
@@ -1409,7 +1399,6 @@
       else {
         switchView('public');
         loadPublicData();
-        callApi('recordVisitor', {}, null, true);
         if (nav.section && nav.section !== 'home') {
           var link = document.querySelector('.navbar-nav .nav-link[onclick*="showPublicSection(\'' + nav.section + '\'"]');
           if (link) showPublicSection(nav.section, link);
@@ -1442,11 +1431,11 @@
       if (a) setTimeout(function() { toggleSidebar(false); syncTopbarTitle(); }, 30);
     });
     function syncTopbarTitle() { try { var tt0 = document.getElementById('admin-title'); if (tt0 && tt0.textContent.trim()) saveNav({ adminTitle: tt0.textContent.trim() }); var t = document.getElementById('admin-title'); var b = document.getElementById('admin-topbar-title'); if (t && b && t.textContent.trim()) b.textContent = t.textContent.trim(); } catch (e) {} }
-    setInterval(syncTopbarTitle, 800);
+    // อัปเดตชื่อหัวข้อบนแถบมือถือเมื่อหัวข้อเปลี่ยน (เดิมเช็กทุก 0.8 วินาทีตลอดเวลา)
+    try { new MutationObserver(syncTopbarTitle).observe(document.getElementById('admin-title'), { childList: true, characterData: true, subtree: true }); } catch (e) {}
     function switchToPublic() { 
       switchView('public'); 
-      loadPublicData(); 
-      setTimeout(renderCalendar, 300);
+      loadPublicData();
     }
 
     function switchView(viewName) {
@@ -1462,8 +1451,6 @@
     
     function applyTheme(theme) { document.documentElement.setAttribute('data-theme', theme); }
 
-    // (ฟังก์ชันนี้ถูกเรียกในโค้ดเดิมแต่ไม่เคยนิยาม ใส่ไว้เพื่อไม่ให้เกิด error)
-    function renderCalendar() {}
     
     function showPublicSection(section, element) {
       document.querySelectorAll('.public-section').forEach(function(s) { s.classList.add('hidden'); });
@@ -1480,7 +1467,6 @@
       if (section === 'staff') { 
         loadPublicStaff(); 
       }
-      if (section === 'forms') { loadPublicForms(); }
 
       if(element) {
          document.querySelectorAll('.navbar-nav .nav-link').forEach(function(a) { a.classList.remove('active'); });
@@ -1489,7 +1475,6 @@
 
       if(section === 'home') {
          loadPublicData(); 
-         setTimeout(renderCalendar, 150); 
       }
 
       var navbarCollapse = document.getElementById('navbarNav');
@@ -1499,7 +1484,22 @@
       }
     }
 
-    function loadPublicData() { callApi('getPublicHomeData', {}, function(data) { appState.publicData = data; renderPublic(); setTimeout(renderCalendar, 200); }); }
+    // หน้าแรก: แสดงข้อมูลชุดล่าสุดที่เก็บไว้ในเครื่องทันที แล้วดึงข้อมูลใหม่เงียบ ๆ (ไม่มีหน้าจอโหลดบัง)
+    var PUB_KEY = 'school_pub_v1', pubLoadedAt = 0, pubLoading = false;
+    function loadPublicData() {
+      if (!appState.publicData) {
+        try { var c = JSON.parse(localStorage.getItem(PUB_KEY) || 'null'); if (c && c.settings) { appState.publicData = c; renderPublic(); } } catch (e) {}
+      }
+      if (pubLoading || (appState.publicData && Date.now() - pubLoadedAt < 120000)) return;
+      pubLoading = true;
+      callApi('getPublicHomeData', {}, function(data) {
+        pubLoading = false; pubLoadedAt = Date.now();
+        var str = JSON.stringify(data || {});
+        if (appState.publicData && JSON.stringify(appState.publicData) === str) return;
+        appState.publicData = data; renderPublic();
+        try { localStorage.setItem(PUB_KEY, str); } catch (e) {}
+      }, !!appState.publicData);
+    }
     function fallbackImg(src) { return src ? src : NO_BANNER; }
 
     function renderPublic() {
@@ -1530,7 +1530,7 @@
          var cap = (b.title || b.description) ? '<div class="carousel-caption d-none d-md-block">' +
                (b.title ? '<h3 class="fw-bold text-white text-shadow">' + escapeHtml(b.title) + '</h3>' : '') +
                (b.description ? '<p class="fs-5 text-light text-shadow">' + escapeHtml(b.description) + '</p>' : '') + '</div>' : '';
-         var inner = '<img src="' + escapeHtml(fallbackImg(safeUrl(b.image))) + '" class="d-block w-100" alt="' + escapeHtml(b.title || 'Banner') + '">' + cap;
+         var inner = '<img src="' + escapeHtml(fallbackImg(safeUrl(b.image))) + '"' + (idx === 0 ? ' fetchpriority="high"' : ' loading="lazy"') + ' decoding="async" class="d-block w-100" alt="' + escapeHtml(b.title || 'Banner') + '">' + cap;
          innerHtml += '<div class="carousel-item ' + activeClass + '">' + (link ? '<a href="' + escapeHtml(link) + '" target="_blank" rel="noopener">' + inner + '</a>' : inner) + '</div>';
       });
 
@@ -1558,7 +1558,7 @@
       if (newsList.length) {
         var f = newsList[0];
         homeNewsHtml += '<div class="col-lg-7 mb-3"><a href="#" class="pn-feat" onclick="openPostDetail(\'News\', \'' + f.id + '\'); return false;">' +
-          '<img src="' + cov(f) + '" alt="">' +
+          '<img src="' + cov(f) + '" decoding="async" alt="">' +
           '<span class="pn-date">' + thaiShortDate(postDateOf(f)) + '</span>' +
           '<span class="pn-title">' + E(f.title || '') + '</span>' +
           (f.summary ? '<span class="pn-sum">' + E(f.summary) + '</span>' : '') + '</a></div>';
@@ -1598,11 +1598,6 @@
     }
 
     // กลุ่มสำหรับกรอง (หน้าสาธารณะ): คนหนึ่งอยู่ได้หลายกลุ่ม ถ้าไม่มีให้ใช้ประเภท
-    function staffFilterKeys(s) {
-      var list = splitDuties(s.dept);
-      if (!list.length) list = [String(s.group || 'บุคลากรทั่วไป').trim() || 'บุคลากรทั่วไป'];
-      return list;
-    }
 
     var publicStaffCategory = '';
     var PUBLIC_EXEC = 'คณะผู้บริหาร';
@@ -1650,15 +1645,21 @@
         publicStaffCategory = '';
         return renderPublicStaffPage();
       }
-      container.innerHTML = '<div class="col-12 text-center text-muted py-5"><div class="spinner-border text-success" role="status"></div><p class="mt-2">กำลังโหลดข้อมูลบุคลากร...</p></div>';
+      // ชุดล่าสุดที่เก็บไว้ในเครื่อง: แสดงก่อน แล้วอัปเดตเมื่อข้อมูลใหม่มาถึง
+      if (!allPublicStaffData.length) { try { var cs = JSON.parse(localStorage.getItem('school_staff_v1') || 'null'); if (cs && cs.length) allPublicStaffData = cs; } catch (e) {} }
+      if (allPublicStaffData.length) { publicStaffCategory = ''; renderPublicStaffPage(); }
+      else container.innerHTML = '<div class="col-12 text-center text-muted py-5"><div class="spinner-border text-success" role="status"></div><p class="mt-2">กำลังโหลดข้อมูลบุคลากร...</p></div>';
 
       // ข้อมูลที่ได้จากฝั่งเซิร์ฟเวอร์เป็น Active และไม่มีข้อมูลส่วนตัวอยู่แล้ว
       // silent = ใช้วงกลมโหลดในหน้าอย่างเดียว ไม่ซ้อนกับตัวโหลดเต็มจอ
       callApi('getExternalStaffData', {}, function(data) {
-        allPublicStaffData = asArray(data);
+        var fresh = asArray(data), str = JSON.stringify(fresh);
         publicStaffLoadedAt = Date.now();
-        publicStaffCategory = '';   // เปิดมาที่รายการแรก (คณะผู้บริหาร)
+        if (JSON.stringify(allPublicStaffData) === str) return;
+        allPublicStaffData = fresh;
+        publicStaffCategory = publicStaffCategory || '';   // เปิดมาที่รายการแรก (คณะผู้บริหาร)
         renderPublicStaffPage();
+        try { localStorage.setItem('school_staff_v1', str); } catch (e) {}
       }, true);
     }
 
@@ -1897,7 +1898,6 @@
     var stuMgr = { data: [], sports: [], isAdmin: false, status: 'study', sport: 'all', page: 1, pageSize: 50, pending: false, total: 0 };
     var STU_PREFIXES = ['ด.ช.', 'ด.ญ.', 'นาย', 'นางสาว'];
 
-    function isStudying(s) { return String(s.status || '').trim() === 'กำลังศึกษา'; }
     // กลุ่มสถานะ: study = กำลังศึกษา, none = ไม่มีสถานะ (ช่องว่าง), grad = มีสถานะอื่น (จบการศึกษา/ลาออก ฯลฯ)
     function stuGroup(s) { var t = String(s.status || '').trim(); return t === 'กำลังศึกษา' ? 'study' : (t === '' ? 'none' : 'grad'); }
     function stuFullName(s) { return ((s.prefix ? s.prefix + ' ' : '') + (s.name || '')).trim(); }
@@ -2630,73 +2630,6 @@
           dd('บิดา', st['บิดา']) + dd('มารดา', st['มารดา']) + dd('เบอร์โทรผู้ปกครอง', parentPhone) + '</dl></div>';
     }
 
-    function loadAdminHistory() {
-      el('admin-title').innerText = 'จัดการประวัติโรงเรียน';
-      el('admin-workspace').innerHTML = '<p class="text-center text-muted mt-4">กำลังโหลดข้อมูล...</p>';
-      callApi('getHistory', {}, function(data) {
-        var arr = asArray(data);
-        var html = '<div class="d-flex justify-content-between align-items-center mb-3">' +
-          (arr.length === 0 ? '<button class="btn btn-primary fw-bold" onclick="showHistoryForm()">+ เพิ่มข้อมูลประวัติ</button>' : '<span class="text-muted">มีข้อมูลประวัติโรงเรียนแล้ว</span>') +
-        '</div>';
-        
-        if(arr.length === 0) {
-          html += '<p class="text-center text-muted py-5">ยังไม่มีข้อมูลประวัติโรงเรียน</p>';
-        } else {
-          html += '<div class="table-responsive"><table class="table table-bordered bg-white shadow-sm align-middle">';
-          html += '<thead class="table-light"><tr><th>หัวข้อ</th><th>สถานะ</th><th>จัดการ</th></tr></thead><tbody>';
-          arr.forEach(function(row) {
-            html += '<tr>' +
-              '<td><strong>' + row.title + '</strong></td>' +
-              '<td><span class="badge ' + (row.status === 'Active' ? 'bg-success' : 'bg-secondary') + '">' + row.status + '</span></td>' +
-              '<td>' +
-                '<button class="btn btn-sm btn-outline-primary me-2" onclick=\'editHistory(' + JSON.stringify(row) + ')\'> แก้ไข</button>' +
-                '<button class="btn btn-sm btn-outline-danger" onclick="deleteRecord(\'History\', \'' + row.id + '\')"> ลบ</button>' +
-              '</td>' +
-            '</tr>';
-          });
-          html += '</tbody></table></div>';
-        }
-        el('admin-workspace').innerHTML = html;
-      });
-    }
-
-    function showHistoryForm(item) {
-      var isEdit = !!item;
-      var html = '<div class="card border-0 shadow-sm"><div class="card-body"><form id="history-form">' +
-        '<input type="hidden" id="h-id" value="'+(isEdit ? item.id : '')+'">' +
-        '<div class="mb-3"><label class="fw-bold">หัวข้อประวัติ</label><input type="text" id="h-title" class="form-control" value="'+(isEdit ? item.title : '')+'" required></div>' +
-        '<div class="mb-3"><label class="fw-bold text-primary">รูปภาพประกอบ (ถ้ามี)</label>' +
-        '<div class="input-group mb-2"><input type="text" id="h-image" class="form-control" placeholder="URL รูปภาพ" value="'+(isEdit ? item.image : '')+'">' +
-        '<input type="file" id="up-history-img" class="hidden" accept="image/*" onchange="handleImageUploadDirect(this, \'h-image\', \'History\')">' +
-        '<button class="btn btn-outline-secondary fw-bold" onclick="el(\'up-history-img\').click()" type="button">เลือกไฟล์รูป</button></div></div>' +
-        '<div class="mb-3"><label class="fw-bold">เนื้อหาประวัติโรงเรียน</label><textarea id="h-content" class="form-control" rows="8" placeholder="กด Enter เพื่อขึ้นบรรทัดใหม่ได้" required>'+(isEdit ? item.content : '')+'</textarea></div>' +
-        '<div class="mb-3"><label class="fw-bold">สถานะ</label><select id="h-status" class="form-select"><option value="Active" '+(isEdit && item.status==='Active'?'selected':'')+'>Active / แสดงผล</option><option value="Inactive" '+(isEdit && item.status==='Inactive'?'selected':'')+'>Inactive / ซ่อน</option></select></div>' +
-        '<hr><div class="text-end">' +
-          '<button type="button" class="btn btn-secondary me-2" onclick="loadAdminHistory()">ยกเลิก</button>' +
-          '<button type="button" class="btn btn-primary fw-bold" onclick="saveHistoryRecord()">บันทึกข้อมูลประวัติ</button>' +
-        '</div></form></div></div>';
-      el('admin-workspace').innerHTML = html;
-    }
-
-    function editHistory(item) { showHistoryForm(item); }
-
-    function saveHistoryRecord() {
-      var payload = {
-        id: el('h-id').value,
-        title: el('h-title').value,
-        image: el('h-image').value,
-        content: el('h-content').value,
-        status: el('h-status').value
-      };
-      if(!payload.title || !payload.content) {
-        return Swal.fire('แจ้งเตือน', 'กรุณากรอกหัวข้อและเนื้อหาประวัติ', 'warning');
-      }
-      callApi('saveHistory', payload, function() {
-        Swal.fire('สำเร็จ', 'บันทึกประวัติโรงเรียนเรียบร้อย', 'success');
-        loadAdminHistory();
-      });
-    }
-
     function toThaiDateTimeString(dateInput) {
       if (!dateInput) return '-';
       var d = new Date(dateInput);
@@ -3046,8 +2979,6 @@
       var p = asArray(src).filter(function(x) { return x.id === id; })[0];
       if (p) openPostDetailData(p, false);
     }
-    function openNewsDetail(id) { openPostDetail('News', id); }
-    function openDetailModal(module, id) { openPostDetail(module, id); }
     // เฉพาะรายการที่ถึงเวลาเผยแพร่แล้ว
     function isPostLive(p) { return postState(p) === 'published'; }
 
@@ -3630,9 +3561,8 @@
     }
 
     // =====================================================================
-    //   ระบบแบบฟอร์มโรงเรียน (ดาวน์โหลด)
-    //   - หน้าเว็บ: แสดงเฉพาะแบบฟอร์ม "เผยแพร่ทั่วไป" ที่เปิดใช้งาน (API: getPublicForms ไม่ต้องล็อกอิน)
-    //   - หลังบ้าน: ทุกคนที่ล็อกอินดาวน์โหลดได้ทุกฉบับ (รวมฉบับสำหรับบุคลากร)
+    //   ระบบแบบฟอร์มโรงเรียน (ดาวน์โหลดได้เฉพาะในระบบหลังบ้าน ไม่แสดงบนหน้าเว็บสาธารณะ)
+    //   - ทุกคนที่ล็อกอินดาวน์โหลดได้ทุกฉบับที่เปิดใช้งาน
     //                ผู้มีสิทธิ์ "forms" เพิ่ม/แก้ไข/ลบได้ (API: getForms / saveForm / deleteForm)
     // =====================================================================
     var FORM_CATEGORIES = ['งานวิชาการ', 'งานบุคคล', 'งานงบประมาณและการเงิน', 'งานพัสดุ', 'งานบริหารทั่วไป', 'นักเรียนและผู้ปกครอง', 'อื่น ๆ'];
@@ -3647,7 +3577,6 @@
       return { i: 'fa-file-lines', t: 'ไฟล์', c: 'oth' };
     }
 
-    // ใช้ร่วมกันทั้งหน้าเว็บและหลังบ้าน
     function formsListHtml(list, opts) {
       opts = opts || {};
       if (!list.length) return '<div class="fm-empty">' + (opts.emptyText || 'ไม่พบแบบฟอร์ม') + '</div>';
@@ -3659,7 +3588,7 @@
           groups[c].map(function(f) {
             var ic = formFileIcon(f);
             return '<li class="fm-item"><span class="fm-ic fm-' + ic.c + '"><i class="fas ' + ic.i + '"></i></span>' +
-              '<div class="fm-body"><div class="fm-title">' + escapeHtml(f.title || '-') + (opts.admin && f.audience === 'staff' ? ' <span class="fm-tag">เฉพาะบุคลากร</span>' : '') + (opts.admin && f.status === 'Inactive' ? ' <span class="fm-tag off">ปิดใช้งาน</span>' : '') + '</div>' +
+              '<div class="fm-body"><div class="fm-title">' + escapeHtml(f.title || '-') + (opts.admin && f.status === 'Inactive' ? ' <span class="fm-tag off">ปิดใช้งาน</span>' : '') + '</div>' +
               (f.description ? '<div class="fm-desc">' + escapeHtml(f.description) + '</div>' : '') +
               '<div class="fm-meta">' + ic.t + (f.updatedAt ? ' · ปรับปรุง ' + toThaiDateString(f.updatedAt) : '') + '</div></div>' +
               '<div class="fm-act">' + (f.fileUrl ? '<a class="btn btn-sm btn-success" href="' + escapeHtml(f.fileUrl) + '" target="_blank" rel="noopener"><i class="fas fa-download me-1"></i>ดาวน์โหลด</a>' : '<span class="small text-muted">ยังไม่มีไฟล์</span>') +
@@ -3703,7 +3632,7 @@
     }
 
     function showFormDocForm(id) {
-      var f = id ? (formsData.filter(function(x) { return x.id === id; })[0] || {}) : { audience: 'public', status: 'Active', category: FORM_CATEGORIES[0] };
+      var f = id ? (formsData.filter(function(x) { return x.id === id; })[0] || {}) : { status: 'Active', category: FORM_CATEGORIES[0] };
       el('admin-title').innerText = id ? 'แก้ไขแบบฟอร์ม' : 'เพิ่มแบบฟอร์ม';
       el('admin-workspace').innerHTML = '<div class="stf-form-card">' +
         '<div class="row g-3">' +
@@ -3713,7 +3642,6 @@
           '<div class="col-md-8"><label class="form-label" for="fm-file">ไฟล์แบบฟอร์ม (PDF, Word, Excel) <span class="text-danger">*</span></label><input type="file" id="fm-file" class="form-control" accept=".pdf,.doc,.docx,.xls,.xlsx,.odt,.ods" onchange="uploadFormFile(this)">' +
             '<input type="hidden" id="fm-url" value="' + escapeHtml(f.fileUrl || '') + '"><input type="hidden" id="fm-fname" value="' + escapeHtml(f.fileName || '') + '">' +
             '<div class="small text-muted mt-1" id="fm-file-st">' + (f.fileName ? 'ไฟล์ปัจจุบัน: ' + escapeHtml(f.fileName) : '') + '</div></div>' +
-          '<div class="col-md-4"><label class="form-label" for="fm-aud">ผู้ที่ดาวน์โหลดได้</label><select id="fm-aud" class="form-select"><option value="public"' + (f.audience !== 'staff' ? ' selected' : '') + '>ทุกคน (แสดงบนหน้าเว็บ)</option><option value="staff"' + (f.audience === 'staff' ? ' selected' : '') + '>เฉพาะบุคลากร (ต้องล็อกอิน)</option></select></div>' +
           '<div class="col-md-4"><label class="form-label" for="fm-status">สถานะ</label><select id="fm-status" class="form-select"><option value="Active"' + (f.status !== 'Inactive' ? ' selected' : '') + '>เปิดใช้งาน</option><option value="Inactive"' + (f.status === 'Inactive' ? ' selected' : '') + '>ปิดใช้งาน (ซ่อน)</option></select></div>' +
         '</div><div class="d-flex flex-wrap justify-content-between gap-2 pt-3 mt-3 border-top">' +
           (id ? '<button type="button" class="btn btn-outline-danger" onclick="deleteFormDoc(\'' + id + '\')">ลบแบบฟอร์ม</button>' : '<span></span>') +
@@ -3738,79 +3666,21 @@
     function saveFormDoc(id) {
       var payload = {
         id: id || '', title: el('fm-title').value.trim(), category: el('fm-cat').value, description: el('fm-desc').value.trim(),
-        fileUrl: el('fm-url').value, fileName: el('fm-fname').value, audience: el('fm-aud').value, status: el('fm-status').value
+        fileUrl: el('fm-url').value, fileName: el('fm-fname').value, audience: 'staff', status: el('fm-status').value
       };
       if (!payload.title) return Swal.fire('กรอกข้อมูลไม่ครบ', 'กรุณากรอกชื่อแบบฟอร์ม', 'warning');
       if (!payload.fileUrl) return Swal.fire('ยังไม่มีไฟล์', 'กรุณาเลือกไฟล์แบบฟอร์มและรอให้อัปโหลดเสร็จ', 'warning');
-      callApi('saveForm', payload, function() { publicFormsData = null; Swal.fire('สำเร็จ', 'บันทึกแบบฟอร์มเรียบร้อย', 'success'); loadFormsPage(); });
+      callApi('saveForm', payload, function() { Swal.fire('สำเร็จ', 'บันทึกแบบฟอร์มเรียบร้อย', 'success'); loadFormsPage(); });
     }
 
     function deleteFormDoc(id) {
       Swal.fire({ title: 'ลบแบบฟอร์มนี้?', text: 'ไฟล์ใน Google Drive จะยังอยู่ แต่จะไม่แสดงในระบบอีก', icon: 'warning', showCancelButton: true, confirmButtonText: 'ลบ', cancelButtonText: 'ยกเลิก', confirmButtonColor: '#b3363a' }).then(function(r) {
-        if (r.isConfirmed) callApi('deleteForm', id, function() { publicFormsData = null; Swal.fire('สำเร็จ', 'ลบแล้ว', 'success'); loadFormsPage(); });
+        if (r.isConfirmed) callApi('deleteForm', id, function() { Swal.fire('สำเร็จ', 'ลบแล้ว', 'success'); loadFormsPage(); });
       });
     }
 
-    // ---------- หน้าเว็บสาธารณะ ----------
-    var publicFormsData = null;
-    var publicFormsMgr = { q: '', cat: 'all' };
-    function loadPublicForms() {
-      var box = el('public-forms-box'); if (!box) return;
-      if (publicFormsData) return renderPublicForms();
-      box.innerHTML = '<p class="text-center text-muted py-4">กำลังโหลดแบบฟอร์ม...</p>';
-      callApi('getPublicForms', {}, function(data) { publicFormsData = asArray(data); renderPublicForms(); }, true);
-    }
-    function renderPublicForms() {
-      var box = el('public-forms-box'); if (!box) return;
-      box.innerHTML = formsToolbarHtml(publicFormsMgr, 'publicFormsMgr.q=this.value; renderPublicFormsList();', 'publicFormsMgr.cat=this.value; renderPublicFormsList();') + '<div id="public-forms-list" class="mt-3"></div>';
-      renderPublicFormsList();
-    }
-    function renderPublicFormsList() {
-      var b = el('public-forms-list'); if (!b) return;
-      b.innerHTML = formsListHtml(filterFormsList(publicFormsData || [], publicFormsMgr), { emptyText: (publicFormsData && publicFormsData.length) ? 'ไม่พบแบบฟอร์มที่ค้นหา' : 'ยังไม่มีแบบฟอร์มให้ดาวน์โหลด' });
-    }
 
-    function deleteRecord(module, id) {
-      var actionType = (module === 'Banner' ? 'deleteBanner' : (module === 'Injury' ? 'deleteInjury' : 'delete' + module));
-      Swal.fire({ title: 'ยืนยันการลบ?', icon: 'warning', showCancelButton: true, confirmButtonText: 'ลบข้อมูล' }).then((res) => {
-        if (res.isConfirmed) { 
-          callApi(actionType, id, function() { 
-            Swal.fire('สำเร็จ', 'ลบข้อมูลแล้ว', 'success');  
-            if(module === 'Banner') { loadAdminBannerManager(); } 
-            else if(module === 'Injury') { loadAdminInjuryDashboard(); } 
-            else if(module === 'History') { loadAdminHistory(); } 
-            else { loadAdminModule(module); }
-          });
-        }
-      });
-    }
-
-    function loadAdminSettings() {
-      el('admin-title').innerText = 'ตั้งค่าโลโก้เว็บไซต์';
-      callApi('getSettings', {}, function(data) {
-        var currentLogo = data['Logo'] ? data['Logo'] : '';
-        var html = '<div class="card border-0 shadow-sm"><div class="card-body">' +
-          '<div class="mb-4"><label class="fw-bold text-primary">อัปโหลดโลโก้โรงเรียน (เลือกไฟล์จากคอมพิวเตอร์ หรือ Google Drive)</label>' +
-          '<div class="input-group mb-2">' +
-            '<input type="text" id="set-logo" class="form-control" placeholder="URL ของรูปภาพ" value="'+currentLogo+'">' +
-            '<input type="file" id="upload-logo-file" class="hidden" accept="image/*" onchange="handleImageUploadDirect(this, \'set-logo\', \'Website\')">' +
-            '<button class="btn btn-outline-secondary fw-bold" onclick="el(\'upload-logo-file\').click()">เลือกไฟล์รูป</button>' +
-          '</div>' +
-          '<div class="text-center p-3 bg-light rounded border">' +
-             '<p class="small text-muted mb-2">ตัวอย่างโลโก้</p>' +
-             '<img id="preview-set-logo" src="'+fallbackImg(currentLogo)+'" class="header-logo-img" style="border: none;">' +
-          '</div></div>' +
-          '<hr><div class="text-end"><button class="btn btn-primary fw-bold" onclick="saveSettings()">บันทึกโลโก้</button></div></div></div>';
-        el('admin-workspace').innerHTML = html;
-      });
-    }
     
-    function saveSettings() {
-      var payload = { 'Logo': el('set-logo').value };
-      callApi('saveSettings', payload, function() { 
-        Swal.fire('สำเร็จ', 'บันทึกโลโก้เรียบร้อย', 'success').then(() => { window.location.reload(); });
-      });
-    }
 
     function loadAdminInjuryDashboard() {
       el('admin-title').innerText = 'ฝ่ายกายภาพบำบัด';
@@ -4335,7 +4205,7 @@
               (open ? '<button type="button" class="btn btn-success fw-bold px-4" onclick="openApplyForm()">กรอกใบสมัคร</button>' : '<button type="button" class="btn btn-secondary px-4" disabled>ยังไม่เปิดให้กรอกใบสมัคร</button>') +
               '<button type="button" class="btn btn-outline-success" onclick="goPublicNews()">ดูประกาศรับสมัคร</button>' +
             '</div>' +
-            '<div class="ap-contact">สอบถามการรับสมัคร โทร <a href="tel:022454756">02-245-4756-7</a></div>' +
+            '<div class="ap-contact">สอบถามการรับสมัคร โทร <a href="tel:022454756">02-245-4756</a></div>' +
           '</div>' +
           '<div class="col-lg-6"><h5 class="ap-h">ชนิดกีฬาที่เปิดรับ' + (d.year ? ' ปีการศึกษา ' + escapeHtml(d.year) : '') + '</h5>' + sportsHtml + '</div>' +
         '</div>' + (open ? applyFormHtml() : '') + '</div>';
@@ -4746,7 +4616,7 @@
     // การแสดงรูปบุคลากร: 'contain' = เห็นรูปครบทั้งภาพ (ซูมออก) / เปลี่ยนเป็น 'cover' = เต็มวงกลมแต่ครอปขอบ
     var STAFF_IMG_FIT = 'cover';
     function staffImgTag(url, cls, style) {
-      return '<img src="' + escapeHtml(staffImgSrc(url)) + '" data-orig="' + escapeHtml(url || '') + '" data-step="0" class="' + cls + '" style="' + style + ' object-fit: ' + STAFF_IMG_FIT + '; object-position: 50% 15%; background: #eef1ef;" alt="Staff" onerror="staffImgError(this)">';
+      return '<img loading="lazy" decoding="async" src="' + escapeHtml(staffImgSrc(url)) + '" data-orig="' + escapeHtml(url || '') + '" data-step="0" class="' + cls + '" style="' + style + ' object-fit: ' + STAFF_IMG_FIT + '; object-position: 50% 15%; background: #eef1ef;" alt="Staff" onerror="staffImgError(this)">';
     }
 
     function loadAdminStaffManager() {
@@ -4925,30 +4795,8 @@
       if (s) showStaffForm(s);
     }
 
-    function uniqueStaffValues(key) {
-      var set = {};
-      adminStaffData.forEach(function(s) { if (s[key]) set[s[key]] = true; });
-      return Object.keys(set);
-    }
 
     // แยกคำนำหน้าออกจากช่องเดียว เช่น "นางสาว สมหญิง ใจดี" -> { prefix: 'นางสาว', name: 'สมหญิง ใจดี' }
-    function splitStaffName(full) {
-      var text = String(full || '').trim().replace(/\s+/g, ' ');
-      var known = ['ว่าที่ ร.ต.', 'ว่าที่ร้อยตรี', 'นางสาว', 'น.ส.', 'นาง', 'นาย', 'ด.ช.', 'ด.ญ.', 'ดร.', 'ผศ.ดร.', 'ผศ.', 'รศ.', 'ศ.'];
-      uniqueStaffValues('prefix').forEach(function(p) { if (known.indexOf(p) === -1) known.push(p); });
-      known.sort(function(a, b) { return b.length - a.length; });
-      for (var i = 0; i < known.length; i++) {
-        var p = known[i];
-        if (text.indexOf(p) === 0) {
-          var rest = text.substring(p.length);
-          if (rest === '' ) break;
-          if (rest.charAt(0) === ' ' || p.charAt(p.length - 1) === '.') {
-            return { prefix: p, name: rest.trim() };
-          }
-        }
-      }
-      return { prefix: '', name: text };
-    }
 
     var STAFF_TYPES = ['วิทยากร', 'อาสาสมัคร', 'ข้าราชการ'];
 
@@ -5196,23 +5044,6 @@
     }
 
 
-    function handleImageUploadDirect(fileInput, targetInputId, folderName) {
-      var file = fileInput.files[0];
-      if(!file) return;
-
-      var reader = new FileReader();
-      reader.onload = function(e) {
-         var base64Data = e.target.result;
-         callApi('uploadFile', { base64: base64Data, filename: file.name, folder: folderName }, function(res) {
-            el(targetInputId).value = res.url;
-            Swal.fire('สำเร็จ', 'อัปโหลดรูปภาพสำเร็จ', 'success');
-         });
-      };
-      reader.onerror = function() {
-         Swal.fire('ผิดพลาด', 'ไม่สามารถอ่านไฟล์รูปภาพได้', 'error');
-      };
-      reader.readAsDataURL(file);
-    }
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
   </script>
