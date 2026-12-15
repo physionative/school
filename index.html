@@ -997,6 +997,16 @@
     .adm-grades button:disabled { cursor: not-allowed; }
     [data-theme="dark"] .ap-cond, [data-theme="dark"] .ap-notice.muted { background: #1f2421; border-color: #2b322e; color: #d6ddd8; }
     [data-theme="dark"] .ap-sportlist b, [data-theme="dark"] .ap-notice.muted .nt { color: #e8ece9; }
+    /* ---------- ฝ่ายปกครอง ---------- */
+    .dc-score { display: inline-block; min-width: 46px; text-align: center; font-weight: 700; border-radius: 8px; padding: 2px 8px; }
+    .dc-s-ok { background: #e3f1e8; color: #14572f; } .dc-s-warn { background: #fdf3d0; color: #6b4a00; } .dc-s-bad { background: #fde6e6; color: #9b2c2c; } .dc-s-out { background: #7a1f1f; color: #fff; }
+    .dc-bar { height: 8px; background: #eef0ef; border-radius: 99px; overflow: hidden; } .dc-bar > div { height: 100%; border-radius: 99px; }
+    .dc-hist { border-left: 3px solid #e3e8e5; padding: 8px 12px; margin-bottom: 8px; background: #fff; border-radius: 0 8px 8px 0; }
+    .dc-hist.dc-h-minus { border-left-color: #c0392b; } .dc-hist.dc-h-plus { border-left-color: #1b6a3d; } .dc-hist.dc-h-warn { border-left-color: #d4a72c; } .dc-hist.dc-h-cancel { opacity: .55; }
+    .dc-th { display: flex; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px dashed #e3e8e5; font-size: 14px; }
+    .dc-th:last-child { border-bottom: 0; }
+    .dc-rep-bar { display: flex; align-items: center; gap: 8px; font-size: 14px; margin-bottom: 6px; }
+    .dc-rep-bar .lb { flex: 0 0 46%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .dc-rep-bar .tr { flex: 1; height: 10px; background: #eef0ef; border-radius: 99px; overflow: hidden; } .dc-rep-bar .tr div { height: 100%; background: #b3363a; } .dc-rep-bar .n { width: 40px; text-align: right; font-weight: 600; }
   </style>
 </head>
 
@@ -1276,6 +1286,7 @@
         <a href="#" data-mod="students" onclick="loadAdminStudentSearch()"><i class="fas fa-user-graduate fa-fw me-2"></i>ข้อมูลนักเรียน</a>
         <a href="#" id="nav-stumanage" class="hidden" onclick="loadStudentManager()"><i class="fas fa-user-pen fa-fw me-2"></i>จัดการข้อมูลนักเรียน</a>
         <a href="#" data-mod="applications" onclick="loadAdminApplicationDashboard()"><i class="fas fa-file-signature fa-fw me-2"></i>ข้อมูลผู้สมัครเรียนใหม่</a>
+        <a href="#" id="nav-discipline" class="hidden" onclick="loadDiscipline()"><i class="fas fa-scale-balanced fa-fw me-2"></i>ฝ่ายปกครอง</a>
         <span class="sb-grp">ฝ่ายสนับสนุน</span>
         <a href="#" data-mod="injury" onclick="loadAdminInjuryDashboard()"><i class="fas fa-heart-pulse fa-fw me-2"></i>ฝ่ายกายภาพบำบัด</a>
         <a href="#" data-mod="sportsScience" onclick="loadSportsScience()"><i class="fas fa-dumbbell fa-fw me-2"></i>ฝ่ายวิทยาศาสตร์การกีฬา</a>
@@ -1399,6 +1410,14 @@
       else {
         switchView('public');
         loadPublicData();
+        // ลิงก์ตรงจากปุ่ม LINE OA เช่น ?s=news / ?s=apply
+        var deep = '';
+        try { deep = String(new URLSearchParams(window.location.search).get('s') || '').toLowerCase().trim(); } catch (e) {}
+        if (deep === 'apply') { showApplicationForm(); return; }
+        if (['news', 'achievements', 'contact', 'staff', 'history'].indexOf(deep) !== -1) {
+          var dl = document.querySelector('.navbar-nav .nav-link[onclick*="showPublicSection(\'' + deep + '\'"]');
+          if (dl) { showPublicSection(deep, dl); return; }
+        }
         if (nav.section && nav.section !== 'home') {
           var link = document.querySelector('.navbar-nav .nav-link[onclick*="showPublicSection(\'' + nav.section + '\'"]');
           if (link) showPublicSection(nav.section, link);
@@ -1818,6 +1837,7 @@
       el('nav-profile').classList.toggle('hidden', !me.isStaff);
       el('nav-users').classList.toggle('hidden', me.role !== 'admin');
       el('nav-stumanage').classList.toggle('hidden', !me.canManageStudents);
+      el('nav-discipline').classList.toggle('hidden', !canDiscipline());
       el('nav-forms').classList.remove('hidden'); // แบบฟอร์มโรงเรียน: ทุกคนที่ล็อกอินดาวน์โหลดได้
       // ซ่อนหัวข้อกลุ่มเมนู ถ้าไม่มีเมนูในกลุ่มนั้นที่ผู้ใช้มีสิทธิ์
       document.querySelectorAll('.sidebar .sb-grp').forEach(function(g) {
@@ -1893,6 +1913,405 @@
       callApi('getMe', {}, function(me) { applyMe(me); landAfterLogin(); });
     }
 
+
+    // ======================= ฝ่ายปกครอง (ตัดคะแนนความประพฤติ) =======================
+    //   API: getDisciplineData / saveDisciplineRecord / approveDisciplineRecord / cancelDisciplineRecord / saveDisciplineAction
+    //   คะแนนเต็ม 60 ต่อปีการศึกษา ตามระเบียบศูนย์ฝึกกีฬาเยาวชน พ.ศ. 2553 ข้อ 11–22
+    var DISC_LOCS = { '1': 'แห่งที่ 1 · ดินแดง', '2': 'แห่งที่ 2 · ธนบุรี', '3': 'แห่งที่ 3 · มีนบุรี' };
+    var disc = { data: null, year: '', tab: 'list', q: '', site: 'all', sport: 'all', onlyHit: false, page: 1, size: 50 };
+
+    function canDiscipline() { return can('discipline') || can('disciplineAll'); }
+    function discLoc(v) { return DISC_LOCS[String(v)] || (v ? 'แห่งที่ ' + v : '-'); }
+    function discTodayIso() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+    function discStudent(key) { return (disc.data.students || []).filter(function(s) { return s.key === key; })[0]; }
+    function discYearRecords(year) { return (disc.data.records || []).filter(function(r) { return String(r.academicYear) === String(year || disc.year); }); }
+
+    // สรุปคะแนนรายคนในปีที่เลือก
+    function discSummary(key) {
+      var deducted = 0, warns = 0, pending = 0, count = 0;
+      discYearRecords().forEach(function(r) {
+        if (r.studentKey !== key) return;
+        if (r.status === 'รอพิจารณา') { pending++; return; }
+        if (r.status !== 'อนุมัติแล้ว') return;
+        if (r.type === 'หักคะแนน') { deducted += r.points; count++; }
+        else if (r.type === 'ลดโทษ') deducted -= r.points;
+        else if (r.type === 'ตักเตือน') warns++;
+      });
+      deducted = Math.max(0, deducted);
+      var full = disc.data.fullScore || 60;
+      var reached = (disc.data.thresholds || []).filter(function(t) { return deducted >= t.at; });
+      var top = reached.length ? reached[reached.length - 1] : null;
+      var done = top && (disc.data.actions || []).some(function(a) { return a.studentKey === key && String(a.academicYear) === String(disc.year) && String(a.threshold) === String(top.at); });
+      return { deducted: deducted, remain: Math.max(0, full - deducted), warns: warns, pending: pending, count: count, top: top, topDone: !!done };
+    }
+    function discScoreClass(remain) { return remain <= 0 ? 'dc-s-out' : remain <= 20 ? 'dc-s-bad' : remain <= 40 ? 'dc-s-warn' : 'dc-s-ok'; }
+    function discBarColor(remain) { return remain <= 20 ? '#c0392b' : remain <= 40 ? '#d4a72c' : '#2e8b57'; }
+
+    function loadDiscipline(keepYear) {
+      el('admin-title').innerText = 'ฝ่ายปกครอง';
+      el('admin-workspace').innerHTML = '<p class="text-center text-muted mt-5 py-5">กำลังโหลดข้อมูลฝ่ายปกครอง...</p>';
+      callApi('getDisciplineData', {}, function(data) {
+        disc.data = data || {};
+        if (!keepYear || !disc.year) disc.year = String(disc.data.currentYear || '');
+        renderDiscipline();
+      });
+    }
+    function setDiscTab(t) { disc.tab = t; disc.page = 1; renderDiscipline(); }
+    function setDiscFilter(k, v) { disc[k] = v; disc.page = 1; renderDiscBody(); }
+
+    function discYears() {
+      var ys = {}; ys[disc.data.currentYear] = 1;
+      (disc.data.records || []).forEach(function(r) { if (r.academicYear) ys[r.academicYear] = 1; });
+      return Object.keys(ys).sort().reverse();
+    }
+
+    function discFilteredStudents() {
+      var q = disc.q.toLowerCase().trim();
+      return (disc.data.students || []).filter(function(s) {
+        if (disc.site !== 'all' && s.site !== disc.site) return false;
+        if (disc.sport !== 'all' && s.sport !== disc.sport) return false;
+        if (q && [s.name, s.regId, s.sport, s.grade].join(' ').toLowerCase().indexOf(q) === -1) return false;
+        return true;
+      }).map(function(s) { return { s: s, sum: discSummary(s.key) }; }).filter(function(x) {
+        if (disc.onlyHit && !x.sum.deducted && !x.sum.warns && !x.sum.pending) return false;
+        // จบ/ลาออกแล้ว แสดงเฉพาะเมื่อมีประวัติในปีนี้
+        if (x.s.status && x.s.status !== 'กำลังศึกษา' && !x.sum.count && !x.sum.warns && !x.sum.pending) return false;
+        return true;
+      }).sort(function(a, b) { return a.sum.remain - b.sum.remain || String(a.s.name).localeCompare(String(b.s.name), 'th'); });
+    }
+
+    function renderDiscipline() {
+      var d = disc.data, sc = d.scope || {};
+      var all = (d.students || []).filter(function(s) { return !s.status || s.status === 'กำลังศึกษา'; });
+      var sums = all.map(function(s) { return discSummary(s.key); });
+      var hit = sums.filter(function(x) { return x.deducted > 0; }).length;
+      var todo = discTodoList().length;
+      var pend = discYearRecords().filter(function(r) { return r.status === 'รอพิจารณา'; }).length;
+      var tab = function(v, label, n) { return '<button type="button" class="' + (disc.tab === v ? 'on' : '') + '" onclick="setDiscTab(\'' + v + '\')">' + label + (n ? ' <span class="stf-count">' + n + '</span>' : '') + '</button>'; };
+      var html = '<div class="sd-page sch-theme">' +
+        '<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">' +
+          '<div class="small text-muted"><i class="fas fa-shield-halved me-1"></i>' + (sc.all ? 'ดูได้ทุกศูนย์ฝึก' : 'ศูนย์ฝึก' + escapeHtml(discLoc(sc.site))) + ' · คะแนนความประพฤติเต็ม ' + (d.fullScore || 60) + ' ต่อปีการศึกษา</div>' +
+          '<div class="d-flex gap-2 align-items-center"><label class="small text-muted" for="dc-year">ปีการศึกษา</label><select id="dc-year" class="form-select form-select-sm w-auto" onchange="disc.year=this.value; renderDiscipline();">' +
+            discYears().map(function(y) { return '<option' + (y === disc.year ? ' selected' : '') + '>' + escapeHtml(y) + '</option>'; }).join('') + '</select>' +
+            '<button type="button" class="btn btn-primary btn-sm fw-bold" onclick="showDiscForm()">+ บันทึกความผิด</button></div></div>' +
+        '<div class="sd-tiles sd-tiles-row mb-3" style="grid-template-columns: repeat(4, minmax(0, 1fr));">' +
+          '<div class="sd-tile"><div class="lbl">นักเรียนที่กำลังศึกษา</div><div class="num">' + all.length + '<small>คน</small></div></div>' +
+          '<div class="sd-tile"><div class="lbl">ถูกตัดคะแนนปีนี้</div><div class="num">' + hit + '<small>คน</small></div></div>' +
+          '<div class="sd-tile"><div class="lbl">ต้องดำเนินการตามข้อ 19</div><div class="num">' + todo + '<small>คน</small></div></div>' +
+          '<div class="sd-tile"><div class="lbl">รอหัวหน้าพิจารณา</div><div class="num">' + pend + '<small>รายการ</small></div></div>' +
+        '</div>' +
+        '<div class="stf-seg mb-3 flex-wrap">' + tab('list', 'คะแนนรายคน') + tab('todo', 'ต้องดำเนินการ', todo) + tab('pending', 'รอพิจารณา', pend) + tab('report', 'สรุป/รายงาน') + tab('rules', 'ระเบียบ') + '</div>' +
+        '<div id="dc-body"></div></div>';
+      el('admin-workspace').innerHTML = html;
+      renderDiscBody();
+    }
+
+    function renderDiscBody() {
+      var box = el('dc-body'); if (!box) return;
+      if (disc.tab === 'todo') return renderDiscTodo(box);
+      if (disc.tab === 'pending') return renderDiscPending(box);
+      if (disc.tab === 'report') return renderDiscReport(box);
+      if (disc.tab === 'rules') return renderDiscRules(box);
+      var sc = disc.data.scope || {};
+      var sports = {}; (disc.data.students || []).forEach(function(s) { if (s.sport) sports[s.sport] = 1; });
+      var html = '<div class="d-flex flex-wrap gap-2 mb-3 align-items-center">' +
+        '<input type="search" id="dc-q" class="form-control form-control-sm" style="max-width:260px" placeholder="ค้นหาชื่อ เลขทะเบียน ชั้น" value="' + escapeHtml(disc.q) + '" oninput="disc.q=this.value; disc.page=1; renderDiscTable();">' +
+        (sc.all ? '<select class="form-select form-select-sm w-auto" onchange="setDiscFilter(\'site\', this.value)"><option value="all">ทุกศูนย์ฝึก</option>' + Object.keys(DISC_LOCS).map(function(k) { return '<option value="' + k + '"' + (disc.site === k ? ' selected' : '') + '>' + DISC_LOCS[k] + '</option>'; }).join('') + '</select>' : '') +
+        '<select class="form-select form-select-sm w-auto" onchange="setDiscFilter(\'sport\', this.value)"><option value="all">ทุกชนิดกีฬา</option>' + Object.keys(sports).sort(function(a, b) { return a.localeCompare(b, 'th'); }).map(function(s) { return '<option' + (disc.sport === s ? ' selected' : '') + '>' + escapeHtml(s) + '</option>'; }).join('') + '</select>' +
+        '<label class="small d-flex align-items-center gap-1"><input type="checkbox" class="form-check-input m-0" ' + (disc.onlyHit ? 'checked' : '') + ' onchange="setDiscFilter(\'onlyHit\', this.checked)">เฉพาะคนที่มีประวัติปีนี้</label>' +
+        '<button type="button" class="btn btn-outline-success btn-sm ms-auto" onclick="exportDiscCsv()"><i class="fas fa-file-excel me-1"></i>ส่งออกรายการปีนี้</button>' +
+        '</div><div class="sd-card" id="dc-table"></div>';
+      box.innerHTML = html;
+      renderDiscTable();
+    }
+    function setDiscPage(p) { disc.page = p; renderDiscTable(); }
+
+    function renderDiscTable() {
+      var box = el('dc-table'); if (!box) return;
+      var list = discFilteredStudents(), sc = disc.data.scope || {};
+      if (!list.length) { box.innerHTML = '<div class="sd-empty"><i class="fas fa-user-check"></i>ไม่พบนักเรียนตามเงื่อนไขที่เลือก</div>'; return; }
+      var pages = Math.max(1, Math.ceil(list.length / disc.size)); if (disc.page > pages) disc.page = pages;
+      var from = (disc.page - 1) * disc.size;
+      var html = '<div class="table-responsive"><table class="sd-table"><thead><tr><th>นักเรียน</th><th>กีฬา / ชั้น</th>' + (sc.all ? '<th>ศูนย์ฝึก</th>' : '') + '<th class="text-center">คะแนนคงเหลือ</th><th class="text-center">ถูกตัด</th><th>สถานะตามข้อ 19</th><th></th></tr></thead><tbody>';
+      list.slice(from, from + disc.size).forEach(function(x) {
+        var s = x.s, m = x.sum;
+        var st = m.top ? '<span class="as-st ' + (m.topDone ? 'as-gray' : (m.top.at >= 40 ? 'as-bad' : 'as-warn')) + '">' + (m.topDone ? '<i class="fas fa-check me-1"></i>' : '') + escapeHtml(m.top.text) + '</span>' : '<span class="text-muted small">-</span>';
+        if (m.pending) st += ' <span class="as-st as-info">รอพิจารณา ' + m.pending + '</span>';
+        if (m.warns) st += ' <span class="small text-muted">ตักเตือน ' + m.warns + ' ครั้ง</span>';
+        html += '<tr><td class="wrap"><a href="#" onclick="showDiscStudent(\'' + escapeHtml(s.key) + '\'); return false;" class="fw-semibold">' + escapeHtml((s.prefix || '') + s.name) + '</a><div class="small text-muted">' + escapeHtml(s.regId || '') + (s.status && s.status !== 'กำลังศึกษา' ? ' · ' + escapeHtml(s.status) : '') + '</div></td>' +
+          '<td class="wrap">' + escapeHtml(s.sport || '-') + '<div class="small text-muted">' + escapeHtml(s.grade || '') + '</div></td>' +
+          (sc.all ? '<td><span class="as-loc as-loc-' + escapeHtml(s.site) + '">' + escapeHtml(discLoc(s.site)) + '</span></td>' : '') +
+          '<td class="text-center"><span class="dc-score ' + discScoreClass(m.remain) + '">' + m.remain + '</span></td>' +
+          '<td class="text-center">' + (m.deducted ? m.deducted : '<span class="text-muted">0</span>') + '</td>' +
+          '<td class="wrap">' + st + '</td>' +
+          '<td class="text-end text-nowrap"><button type="button" class="btn btn-sm btn-outline-danger py-0" onclick="showDiscForm(\'' + escapeHtml(s.key) + '\')">บันทึก</button></td></tr>';
+      });
+      html += '</tbody></table></div><div class="px-3 py-2 small text-muted border-top">แสดง ' + (from + 1) + '–' + Math.min(from + disc.size, list.length) + ' จาก ' + list.length + ' คน (เรียงจากคะแนนคงเหลือน้อยที่สุด)</div>';
+      if (pages > 1) html += pagerHtml(disc.page, pages, 'setDiscPage');
+      box.innerHTML = html;
+    }
+
+    // ---------- ต้องดำเนินการตามข้อ 19 ----------
+    function discTodoList() {
+      if (!disc.data) return [];
+      return (disc.data.students || []).map(function(s) { return { s: s, sum: discSummary(s.key) }; })
+        .filter(function(x) { return x.sum.top && !x.sum.topDone; })
+        .sort(function(a, b) { return b.sum.deducted - a.sum.deducted; });
+    }
+    function renderDiscTodo(box) {
+      var list = discTodoList();
+      if (!list.length) { box.innerHTML = '<div class="sd-card"><div class="sd-empty"><i class="fas fa-circle-check"></i>ไม่มีนักเรียนที่ต้องดำเนินการตามข้อ 19 ในปีการศึกษา ' + escapeHtml(disc.year) + '</div></div>'; return; }
+      var html = '<div class="sd-card"><div class="table-responsive"><table class="sd-table"><thead><tr><th>นักเรียน</th><th class="text-center">ถูกตัดสะสม</th><th>ต้องดำเนินการ</th><th>ผู้ปกครอง</th><th></th></tr></thead><tbody>';
+      list.forEach(function(x) {
+        var s = x.s, m = x.sum;
+        html += '<tr><td class="wrap"><a href="#" onclick="showDiscStudent(\'' + escapeHtml(s.key) + '\'); return false;" class="fw-semibold">' + escapeHtml((s.prefix || '') + s.name) + '</a><div class="small text-muted">' + escapeHtml([s.sport, discLoc(s.site)].filter(Boolean).join(' · ')) + '</div></td>' +
+          '<td class="text-center"><span class="dc-score ' + discScoreClass(m.remain) + '">' + m.deducted + '</span></td>' +
+          '<td class="wrap"><span class="as-st ' + (m.top.at >= 40 ? 'as-bad' : 'as-warn') + '">' + escapeHtml(m.top.text) + '</span></td>' +
+          '<td class="wrap small">' + escapeHtml([s.father, s.mother].filter(Boolean).join(' / ') || '-') + (s.parentPhone ? '<div><i class="fas fa-phone me-1"></i>' + escapeHtml(s.parentPhone) + '</div>' : '') + '</td>' +
+          '<td class="text-end"><button type="button" class="btn btn-sm btn-outline-success py-0" onclick="markDiscAction(\'' + escapeHtml(s.key) + '\', ' + m.top.at + ')">บันทึกว่าดำเนินการแล้ว</button></td></tr>';
+      });
+      box.innerHTML = html + '</tbody></table></div></div>';
+    }
+    function markDiscAction(key, at) {
+      var s = discStudent(key), th = (disc.data.thresholds || []).filter(function(t) { return t.at === at; })[0];
+      Swal.fire({ title: 'บันทึกการดำเนินการ', html: '<div class="text-start"><p class="mb-2"><b>' + escapeHtml((s.prefix || '') + s.name) + '</b><br>' + escapeHtml(th.text) + '</p>' +
+          '<label class="form-label small" for="dca-date">วันที่ดำเนินการ</label><input type="date" id="dca-date" class="form-control mb-2" value="' + discTodayIso() + '">' +
+          '<label class="form-label small" for="dca-note">หมายเหตุ (เช่น ผู้ปกครองที่มาลงชื่อ, รายการแข่งขันที่ตัดสิทธิ)</label><textarea id="dca-note" class="form-control" rows="2"></textarea></div>',
+        showCancelButton: true, confirmButtonText: 'บันทึก', cancelButtonText: 'ยกเลิก',
+        preConfirm: function() { var dt = el('dca-date').value; if (!dt) { Swal.showValidationMessage('กรุณาระบุวันที่'); return false; } return { doneDate: dt, note: el('dca-note').value }; }
+      }).then(function(r) {
+        if (!r.isConfirmed) return;
+        callApi('saveDisciplineAction', { studentKey: key, threshold: at, academicYear: disc.year, doneDate: r.value.doneDate, note: r.value.note }, function() {
+          Swal.fire('สำเร็จ', 'บันทึกการดำเนินการแล้ว', 'success'); loadDiscipline(true);
+        });
+      });
+    }
+
+    // ---------- รอพิจารณา ----------
+    function renderDiscPending(box) {
+      var list = discYearRecords().filter(function(r) { return r.status === 'รอพิจารณา'; });
+      var canAp = (disc.data.scope || {}).canApprove;
+      if (!list.length) { box.innerHTML = '<div class="sd-card"><div class="sd-empty"><i class="fas fa-inbox"></i>ไม่มีรายการรอพิจารณา</div></div>'; return; }
+      var html = '<div class="small text-muted mb-2">ครูปกครองตัดคะแนนได้ไม่เกิน 10 คะแนน (ข้อ 17) รายการที่เกินหรือเป็นการลดโทษจะรอหัวหน้าฝ่ายปกครองพิจารณา ยังไม่นับรวมคะแนนจนกว่าจะอนุมัติ</div>';
+      list.forEach(function(r) { html += discHistItem(r, true, canAp); });
+      box.innerHTML = html;
+    }
+    function approveDisc(id) {
+      var r = (disc.data.records || []).filter(function(x) { return x.id === id; })[0]; if (!r) return;
+      Swal.fire({ title: 'อนุมัติรายการ', html: '<div class="text-start"><p class="mb-2">' + escapeHtml(r.studentName) + ' · ' + escapeHtml(r.ruleText) + '</p>' +
+          '<label class="form-label small" for="dap-pt">คะแนน</label><input type="number" id="dap-pt" class="form-control mb-2" value="' + r.points + '" min="0" max="60">' +
+          '<label class="form-label small" for="dap-by">ผู้มีอำนาจลงโทษ (ข้อ 17)</label><input id="dap-by" class="form-control" value="' + escapeHtml(r.approver || disc.data.me || '') + '"></div>',
+        showCancelButton: true, confirmButtonText: 'อนุมัติ', cancelButtonText: 'ยกเลิก',
+        preConfirm: function() { return { points: el('dap-pt').value, approver: el('dap-by').value }; }
+      }).then(function(res) {
+        if (!res.isConfirmed) return;
+        callApi('approveDisciplineRecord', { id: id, points: res.value.points, approver: res.value.approver }, function() { Swal.fire('สำเร็จ', 'อนุมัติแล้ว', 'success'); loadDiscipline(true); });
+      });
+    }
+    function cancelDisc(id) {
+      Swal.fire({ title: 'ยกเลิกรายการนี้?', text: 'รายการจะไม่ถูกลบ แต่จะไม่นับคะแนน และเก็บเหตุผลไว้เป็นประวัติ', input: 'text', inputPlaceholder: 'เหตุผลที่ยกเลิก', icon: 'warning',
+        showCancelButton: true, confirmButtonText: 'ยกเลิกรายการ', cancelButtonText: 'กลับ', confirmButtonColor: '#b3363a',
+        inputValidator: function(v) { return !String(v || '').trim() ? 'กรุณาระบุเหตุผล' : null; }
+      }).then(function(r) {
+        if (!r.isConfirmed) return;
+        callApi('cancelDisciplineRecord', { id: id, reason: r.value }, function() { Swal.fire('สำเร็จ', 'ยกเลิกรายการแล้ว', 'success'); loadDiscipline(true); });
+      });
+    }
+
+    // ---------- รายการประวัติ 1 รายการ ----------
+    function discHistItem(r, showName, canAp) {
+      var cls = r.status === 'ยกเลิก' ? 'dc-h-cancel' : r.type === 'ลดโทษ' ? 'dc-h-plus' : r.type === 'ตักเตือน' ? 'dc-h-warn' : 'dc-h-minus';
+      var pts = r.type === 'หักคะแนน' ? '<b class="text-danger">−' + r.points + '</b>' : r.type === 'ลดโทษ' ? '<b class="text-success">+' + r.points + '</b>' : '<b>ตักเตือน</b>';
+      var stc = r.status === 'อนุมัติแล้ว' ? 'as-ok' : r.status === 'รอพิจารณา' ? 'as-info' : 'as-gray';
+      var me = disc.data.me, sc = disc.data.scope || {};
+      var canCancel = r.status !== 'ยกเลิก' && (sc.canApprove || (r.status === 'รอพิจารณา' && r.createdBy === me));
+      return '<div class="dc-hist ' + cls + '"><div class="d-flex flex-wrap justify-content-between gap-2"><div>' + pts + ' · ' +
+          (r.ruleCode ? '<span class="small text-muted">ข้อ ' + escapeHtml(r.ruleCode) + '</span> ' : '') + escapeHtml(r.ruleText) +
+          (showName ? '<div class="small"><a href="#" onclick="showDiscStudent(\'' + escapeHtml(r.studentKey) + '\'); return false;">' + escapeHtml(r.studentName) + '</a> · ' + escapeHtml(r.sport || '') + '</div>' : '') + '</div>' +
+          '<div class="text-nowrap"><span class="as-st ' + stc + '">' + escapeHtml(r.status) + '</span></div></div>' +
+        '<div class="small text-muted mt-1">' + toThaiDateString(r.incidentDate) + (r.incidentTime ? ' ' + escapeHtml(r.incidentTime) + ' น.' : '') + (r.place ? ' · ' + escapeHtml(r.place) : '') +
+          ' · ผู้รายงาน ' + escapeHtml(r.reporter || '-') + (r.approver ? ' · ผู้ลงโทษ ' + escapeHtml(r.approver) : '') + ' · บันทึกโดย ' + escapeHtml(r.createdBy || '-') + '</div>' +
+        (r.detail ? '<div class="small mt-1">' + escapeHtml(r.detail) + '</div>' : '') +
+        (r.cancelReason ? '<div class="small text-danger mt-1">ยกเลิก: ' + escapeHtml(r.cancelReason) + '</div>' : '') +
+        '<div class="d-flex gap-2 mt-2">' +
+          (r.type !== 'ลดโทษ' ? '<button type="button" class="btn btn-sm btn-outline-secondary py-0" onclick="printDiscRecord(\'' + r.id + '\')"><i class="fas fa-print me-1"></i>พิมพ์ใบบันทึก</button>' : '') +
+          (canAp && r.status === 'รอพิจารณา' ? '<button type="button" class="btn btn-sm btn-success py-0" onclick="approveDisc(\'' + r.id + '\')">อนุมัติ</button>' : '') +
+          (canCancel ? '<button type="button" class="btn btn-sm btn-outline-danger py-0" onclick="cancelDisc(\'' + r.id + '\')">ยกเลิกรายการ</button>' : '') +
+        '</div></div>';
+    }
+
+    // ---------- ข้อมูลรายคน ----------
+    function showDiscStudent(key) {
+      var s = discStudent(key); if (!s) return Swal.fire('ไม่พบข้อมูล', 'ไม่พบนักเรียนคนนี้ในขอบเขตของคุณ (อาจย้ายศูนย์ฝึกแล้ว)', 'info');
+      var m = discSummary(key), full = disc.data.fullScore || 60;
+      var recs = (disc.data.records || []).filter(function(r) { return r.studentKey === key; }).sort(function(a, b) { return String(b.incidentDate).localeCompare(String(a.incidentDate)); });
+      var yrRecs = recs.filter(function(r) { return String(r.academicYear) === String(disc.year); });
+      var older = recs.filter(function(r) { return String(r.academicYear) !== String(disc.year); });
+      var acts = (disc.data.actions || []).filter(function(a) { return a.studentKey === key && String(a.academicYear) === String(disc.year); });
+      var ths = (disc.data.thresholds || []).map(function(t) {
+        var reached = m.deducted >= t.at, done = acts.filter(function(a) { return String(a.threshold) === String(t.at); })[0];
+        return '<div class="dc-th"><span class="dc-score ' + (reached ? (done ? 'dc-s-ok' : 'dc-s-bad') : 'as-gray') + '" style="min-width:40px">' + t.at + '</span><span class="flex-grow-1' + (reached ? '' : ' text-muted') + '">' + escapeHtml(t.text) + '</span>' +
+          (done ? '<span class="as-chk"><i class="fas fa-check me-1"></i>' + toThaiDateString(done.doneDate) + '</span>' : (reached && m.top && m.top.at === t.at ? '<button type="button" class="btn btn-sm btn-outline-success py-0" onclick="markDiscAction(\'' + escapeHtml(key) + '\', ' + t.at + ')">บันทึกว่าทำแล้ว</button>' : '')) + '</div>';
+      }).join('');
+      el('admin-title').innerText = 'ฝ่ายปกครอง · ' + (s.prefix || '') + s.name;
+      el('admin-workspace').innerHTML = '<div class="sd-page sch-theme">' +
+        '<div class="d-flex justify-content-between align-items-center mb-3"><button type="button" class="btn btn-sm btn-outline-secondary" onclick="renderDiscipline(); el(\'admin-title\').innerText=\'ฝ่ายปกครอง\';"><i class="fas fa-arrow-left me-1"></i>กลับ</button>' +
+          '<button type="button" class="btn btn-primary btn-sm fw-bold" onclick="showDiscForm(\'' + escapeHtml(key) + '\')">+ บันทึกความผิด</button></div>' +
+        '<div class="row g-3"><div class="col-lg-5"><div class="sd-card p-3 mb-3">' +
+          '<div class="d-flex gap-3 align-items-center mb-3">' + (s.photo ? '<img src="' + escapeHtml(s.photo) + '" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:10px">' : '') +
+            '<div><div class="fw-bold fs-5">' + escapeHtml((s.prefix || '') + s.name) + '</div><div class="small text-muted">' + escapeHtml([s.regId, s.sport, s.grade, discLoc(s.site)].filter(Boolean).join(' · ')) + '</div></div></div>' +
+          '<div class="d-flex justify-content-between align-items-end mb-1"><span class="small text-muted">คะแนนคงเหลือ ปีการศึกษา ' + escapeHtml(disc.year) + '</span><span class="fw-bold fs-4">' + m.remain + '<small class="text-muted fs-6"> / ' + full + '</small></span></div>' +
+          '<div class="dc-bar mb-2"><div style="width:' + Math.round(m.remain / full * 100) + '%;background:' + discBarColor(m.remain) + '"></div></div>' +
+          '<div class="small text-muted">ถูกตัดสะสม ' + m.deducted + ' คะแนน · ตักเตือน ' + m.warns + ' ครั้ง' + (m.pending ? ' · รอพิจารณา ' + m.pending + ' รายการ' : '') + '</div>' +
+          (s.parentPhone ? '<div class="small mt-2"><i class="fas fa-phone me-1"></i>ผู้ปกครอง ' + escapeHtml(s.parentPhone) + '</div>' : '') +
+        '</div><div class="sd-card p-3"><div class="fw-bold mb-2">ผลของการตัดคะแนนสะสม (ข้อ 19)</div>' + ths + '</div></div>' +
+        '<div class="col-lg-7"><div class="fw-bold mb-2">ประวัติปีการศึกษา ' + escapeHtml(disc.year) + '</div>' +
+          (yrRecs.length ? yrRecs.map(function(r) { return discHistItem(r, false, (disc.data.scope || {}).canApprove); }).join('') : '<div class="text-muted small mb-3">ยังไม่มีประวัติในปีนี้</div>') +
+          (older.length ? '<details class="mt-3"><summary class="fw-bold mb-2">ประวัติปีก่อน ๆ (' + older.length + ')</summary>' + older.map(function(r) { return '<div class="small text-muted">ปีการศึกษา ' + escapeHtml(r.academicYear) + '</div>' + discHistItem(r, false, false); }).join('') + '</details>' : '') +
+        '</div></div></div>';
+      window.scrollTo(0, 0);
+    }
+
+    // ---------- ฟอร์มบันทึก ----------
+    function showDiscForm(key) {
+      var d = disc.data, sc = d.scope || {};
+      var studs = (d.students || []).filter(function(s) { return !s.status || s.status === 'กำลังศึกษา'; }).sort(function(a, b) { return String(a.name).localeCompare(String(b.name), 'th'); });
+      var label = function(s) { return (s.prefix || '') + s.name + ' · ' + (s.sport || '-') + (sc.all ? ' · แห่ง ' + s.site : '') + (s.regId ? ' · ' + s.regId : ''); };
+      var cur = key ? discStudent(key) : null;
+      var ruleOpts = Object.keys(d.rules || {}).map(function(lv) {
+        return '<optgroup label="' + escapeHtml(d.levels[lv].title) + '">' + d.rules[lv].map(function(t, i) { return '<option value="' + lv + '.' + (i + 1) + '">' + escapeHtml(lv + '.' + (i + 1) + ' ' + t) + '</option>'; }).join('') + '</optgroup>';
+      }).join('');
+      el('admin-title').innerText = 'ฝ่ายปกครอง · บันทึกความผิด';
+      el('admin-workspace').innerHTML = '<div class="sd-page sch-theme"><div class="sd-card p-3 p-md-4" style="max-width:860px">' +
+        '<div class="row g-3">' +
+          '<div class="col-12"><label class="form-label" for="dcf-stu">นักเรียน <span class="text-danger">*</span></label>' +
+            '<input id="dcf-stu" class="form-control" list="dcf-stu-list" placeholder="พิมพ์ชื่อหรือเลขทะเบียน แล้วเลือกจากรายการ" value="' + (cur ? escapeHtml(label(cur)) : '') + '" autocomplete="off">' +
+            '<datalist id="dcf-stu-list">' + studs.map(function(s) { return '<option value="' + escapeHtml(label(s)) + '"></option>'; }).join('') + '</datalist></div>' +
+          '<div class="col-12"><label class="form-label d-block">ประเภท</label><div class="stf-seg" id="dcf-type">' +
+            ['หักคะแนน', 'ตักเตือน', 'ลดโทษ'].map(function(t, i) { return '<button type="button" class="' + (i === 0 ? 'on' : '') + '" data-v="' + t + '" onclick="setDiscFormType(this)">' + (t === 'ลดโทษ' ? 'ลดโทษ (ข้อ 22)' : t) + '</button>'; }).join('') + '</div></div>' +
+          '<div class="col-12 dcf-rule"><label class="form-label" for="dcf-rule">ข้อที่กระทำผิด <span class="text-danger">*</span></label><select id="dcf-rule" class="form-select" onchange="discRuleChanged()"><option value="">- เลือกข้อ -</option>' + ruleOpts + '</select>' +
+            '<input id="dcf-other" class="form-control mt-2 hidden" placeholder="ระบุความผิด (เทียบเคียงข้อ 12–15)"><div class="small text-muted mt-1" id="dcf-hint"></div></div>' +
+          '<div class="col-12 dcf-plus hidden"><label class="form-label" for="dcf-reason">เหตุผลที่ลดโทษ</label><input id="dcf-reason" class="form-control" placeholder="เช่น บำเพ็ญประโยชน์ครบตามที่มอบหมาย / ไม่กระทำผิดซ้ำตามระยะเวลาที่กำหนด"></div>' +
+          '<div class="col-md-3 dcf-pts"><label class="form-label" for="dcf-pts">คะแนน <span class="text-danger">*</span></label><input type="number" id="dcf-pts" class="form-control" min="1" max="40" oninput="discRuleChanged()"></div>' +
+          '<div class="col-md-3"><label class="form-label" for="dcf-date">วันที่ <span class="text-danger">*</span></label><input type="date" id="dcf-date" class="form-control" value="' + discTodayIso() + '"></div>' +
+          '<div class="col-md-2"><label class="form-label" for="dcf-time">เวลา</label><input type="time" id="dcf-time" class="form-control"></div>' +
+          '<div class="col-md-4"><label class="form-label" for="dcf-place">สถานที่</label><input id="dcf-place" class="form-control" placeholder="เช่น หอพัก ชั้น 3"></div>' +
+          '<div class="col-12"><label class="form-label" for="dcf-detail">พฤติการณ์ที่กระทำผิด <span class="text-danger dcf-req">*</span></label><textarea id="dcf-detail" class="form-control" rows="3"></textarea></div>' +
+          '<div class="col-md-6"><label class="form-label" for="dcf-rep">ผู้รายงาน / ผู้พบเห็น</label><input id="dcf-rep" class="form-control" value="' + escapeHtml(d.me || '') + '"></div>' +
+          '<div class="col-md-6"><label class="form-label" for="dcf-appr">ผู้มีอำนาจลงโทษ (ข้อ 17)</label><input id="dcf-appr" class="form-control" placeholder="ชื่อผู้สั่งลงโทษ"></div>' +
+        '</div>' +
+        '<div class="d-flex justify-content-end gap-2 mt-4"><button type="button" class="btn btn-secondary" onclick="' + (key ? 'showDiscStudent(\'' + escapeHtml(key) + '\')' : 'renderDiscipline(); el(\'admin-title\').innerText=\'ฝ่ายปกครอง\';') + '">ยกเลิก</button>' +
+          '<button type="button" class="btn btn-primary fw-bold" onclick="saveDiscForm()">บันทึก</button></div>' +
+      '</div></div>';
+      window._discLabels = {}; studs.forEach(function(s) { window._discLabels[label(s)] = s.key; });
+      discRuleChanged();
+    }
+    function discFormType() { var b = document.querySelector('#dcf-type button.on'); return b ? b.getAttribute('data-v') : 'หักคะแนน'; }
+    function setDiscFormType(btn) {
+      document.querySelectorAll('#dcf-type button').forEach(function(b) { b.classList.toggle('on', b === btn); });
+      var t = discFormType();
+      document.querySelector('.dcf-rule').classList.toggle('hidden', t === 'ลดโทษ');
+      document.querySelector('.dcf-plus').classList.toggle('hidden', t !== 'ลดโทษ');
+      document.querySelector('.dcf-pts').classList.toggle('hidden', t === 'ตักเตือน');
+      document.querySelector('.dcf-req').classList.toggle('hidden', t === 'ลดโทษ');
+      discRuleChanged();
+    }
+    function discRuleChanged() {
+      var d = disc.data, t = discFormType(), code = el('dcf-rule').value, lv = code.split('.')[0], L = d.levels[lv];
+      el('dcf-other').classList.toggle('hidden', lv !== '16');
+      var hint = '', pts = parseInt(el('dcf-pts').value, 10) || 0, canAp = (d.scope || {}).canApprove;
+      if (t === 'ลดโทษ') hint = '';
+      else if (L) {
+        if (t === 'หักคะแนน') { el('dcf-pts').min = Math.max(1, L.min); el('dcf-pts').max = L.max; if (!pts || pts < Math.max(1, L.min) || pts > L.max) el('dcf-pts').value = Math.max(1, L.min); }
+        hint = L.title + ' · ผู้มีอำนาจ: ' + L.authority + (t === 'ตักเตือน' && lv !== '12' && lv !== '16' ? ' · <b class="text-danger">ตักเตือนโดยไม่ตัดคะแนนได้เฉพาะข้อ 12</b>' : '');
+      }
+      pts = parseInt(el('dcf-pts').value, 10) || 0;
+      if (!canAp && ((t === 'หักคะแนน' && pts > 10) || t === 'ลดโทษ')) hint += '<div class="text-primary"><i class="fas fa-circle-info me-1"></i>เกินอำนาจครูปกครอง (ไม่เกิน 10 คะแนน) รายการนี้จะรอหัวหน้าฝ่ายปกครองอนุมัติก่อนนับคะแนน</div>';
+      el('dcf-hint').innerHTML = hint;
+    }
+    function saveDiscForm() {
+      var key = (window._discLabels || {})[el('dcf-stu').value.trim()];
+      if (!key) return Swal.fire('แจ้งเตือน', 'กรุณาเลือกนักเรียนจากรายการ', 'warning');
+      var t = discFormType(), v = function(id) { return String(el(id).value || '').trim(); };
+      var p = { studentKey: key, type: t, points: t === 'ตักเตือน' ? 0 : v('dcf-pts'), incidentDate: v('dcf-date'), incidentTime: v('dcf-time'), place: v('dcf-place'),
+        detail: v('dcf-detail'), reporter: v('dcf-rep'), approver: v('dcf-appr') };
+      if (t === 'ลดโทษ') p.ruleText = v('dcf-reason');
+      else { p.ruleCode = v('dcf-rule'); if (!p.ruleCode) return Swal.fire('แจ้งเตือน', 'กรุณาเลือกข้อที่กระทำผิด', 'warning'); if (p.ruleCode.indexOf('16.') === 0) p.ruleText = v('dcf-other'); }
+      if (t !== 'ลดโทษ' && !p.detail) return Swal.fire('แจ้งเตือน', 'กรุณาระบุพฤติการณ์ที่กระทำผิด', 'warning');
+      callApi('saveDisciplineRecord', p, function(res) {
+        var msg = res && res.status === 'รอพิจารณา' ? 'บันทึกแล้ว รอหัวหน้าฝ่ายปกครองอนุมัติ' : 'บันทึกเรียบร้อย';
+        Swal.fire('สำเร็จ', msg, 'success');
+        callApi('getDisciplineData', {}, function(data) { disc.data = data || {}; showDiscStudent(key); });
+      });
+    }
+
+    // ---------- สรุป/รายงาน (ไม่แสดงชื่อนักเรียน) ----------
+    function renderDiscReport(box) {
+      var recs = discYearRecords().filter(function(r) { return r.status === 'อนุมัติแล้ว' && r.type !== 'ลดโทษ'; });
+      if (!recs.length) { box.innerHTML = '<div class="sd-card"><div class="sd-empty"><i class="fas fa-chart-simple"></i>ยังไม่มีข้อมูลในปีการศึกษา ' + escapeHtml(disc.year) + '</div></div>'; return; }
+      var group = function(fn) { var m = {}; recs.forEach(function(r) { var k = fn(r); if (k) m[k] = (m[k] || 0) + 1; }); return Object.keys(m).map(function(k) { return [k, m[k]]; }).sort(function(a, b) { return b[1] - a[1]; }); };
+      var bars = function(title, rows) {
+        var max = rows.length ? rows[0][1] : 1;
+        return '<div class="col-md-6"><div class="sd-card p-3 h-100"><div class="fw-bold mb-2">' + title + '</div>' + rows.slice(0, 12).map(function(x) {
+          return '<div class="dc-rep-bar"><span class="lb" title="' + escapeHtml(x[0]) + '">' + escapeHtml(x[0]) + '</span><span class="tr"><div style="width:' + Math.round(x[1] / max * 100) + '%"></div></span><span class="n">' + x[1] + '</span></div>';
+        }).join('') + '</div></div>';
+      };
+      var TH = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+      var total = recs.reduce(function(s, r) { return s + (r.type === 'หักคะแนน' ? r.points : 0); }, 0);
+      box.innerHTML = '<div class="small text-muted mb-2">ปีการศึกษา ' + escapeHtml(disc.year) + ' · ' + recs.length + ' รายการ · ตัดคะแนนรวม ' + total + ' คะแนน (นับเฉพาะที่อนุมัติแล้ว)</div><div class="row g-3">' +
+        bars('ตามระดับความผิด', group(function(r) { var lv = String(r.ruleCode).split('.')[0]; return r.type === 'ตักเตือน' ? 'ตักเตือน' : (disc.data.levels[lv] ? disc.data.levels[lv].title : 'อื่น ๆ'); })) +
+        bars('ความผิดที่พบบ่อย', group(function(r) { return r.ruleText; })) +
+        ((disc.data.scope || {}).all ? bars('ตามศูนย์ฝึก (ศูนย์ตอนกระทำผิด)', group(function(r) { return discLoc(r.site); })) : '') +
+        bars('ตามชนิดกีฬา', group(function(r) { return r.sport || 'ไม่ระบุ'; })) +
+        bars('ตามเดือน', group(function(r) { var p = String(r.incidentDate).split('-'); return p.length === 3 ? TH[+p[1] - 1] + ' ' + (+p[0] + 543) : ''; })) +
+        '</div>';
+    }
+
+    function renderDiscRules(box) {
+      var d = disc.data;
+      box.innerHTML = '<div class="row g-3">' + Object.keys(d.rules).map(function(lv) {
+        return '<div class="col-md-6"><div class="sd-card p-3 h-100"><div class="fw-bold">' + escapeHtml(d.levels[lv].title) + '</div><div class="small text-muted mb-2">ผู้มีอำนาจ: ' + escapeHtml(d.levels[lv].authority) + '</div><ol class="small mb-0 ps-3">' +
+          d.rules[lv].map(function(t) { return '<li>' + escapeHtml(t) + '</li>'; }).join('') + '</ol></div></div>';
+      }).join('') +
+        '<div class="col-12"><div class="sd-card p-3"><div class="fw-bold mb-2">ผลของการตัดคะแนนสะสม (ข้อ 19) · คะแนนเต็ม ' + d.fullScore + '</div>' + d.thresholds.map(function(t) { return '<div class="dc-th"><span class="dc-score dc-s-warn">' + t.at + (t.at === 21 ? '–39' : t.at === 40 ? '–49' : t.at === 50 ? '–59' : t.at === 60 ? '+' : '') + '</span><span>' + escapeHtml(t.text) + '</span></div>'; }).join('') +
+        '<div class="small text-muted mt-2">ข้อ 21 นักเรียนที่ถูกตัดคะแนนหรือทำทัณฑ์บนต้องบำเพ็ญประโยชน์ตามที่ฝ่ายปกครองมอบหมาย · ข้อ 22 อาจได้รับการลดโทษหากไม่กระทำผิดซ้ำหรือปรับปรุงพฤติกรรม</div></div></div></div>';
+    }
+
+    // ---------- พิมพ์ใบบันทึกการกระทำผิด (ข้อ 18: ระบุพฤติการณ์ วัน เวลา สถานที่ และให้ผู้กระทำผิดลงลายมือชื่อ) ----------
+    function printDiscRecord(id) {
+      var r = (disc.data.records || []).filter(function(x) { return x.id === id; })[0]; if (!r) return;
+      var s = discStudent(r.studentKey) || {};
+      var row = function(k, v) { return '<tr><th>' + k + '</th><td>' + escapeHtml(v || '-') + '</td></tr>'; };
+      var w = window.open('', '_blank'); if (!w) return Swal.fire('เปิดหน้าต่างไม่ได้', 'กรุณาอนุญาตป๊อปอัปสำหรับเว็บไซต์นี้', 'warning');
+      w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>ใบบันทึกการกระทำผิด</title><link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;700&display=swap" rel="stylesheet">' +
+        '<style>body{font-family:Sarabun,sans-serif;margin:18mm;color:#000;font-size:15pt}h2{text-align:center;margin:0 0 2mm}p.c{text-align:center;margin:0 0 6mm}table{width:100%;border-collapse:collapse}th,td{border:1px solid #555;padding:2mm 3mm;text-align:left;vertical-align:top}th{width:32%;background:#f2f2f2}.sig{display:grid;grid-template-columns:1fr 1fr;gap:14mm 10mm;margin-top:14mm;text-align:center}.bar{margin-bottom:6mm}@media print{.bar{display:none}body{margin:12mm}}</style></head><body>' +
+        '<div class="bar"><button onclick="window.print()">พิมพ์</button></div>' +
+        '<h2>บันทึกการกระทำผิดของนักเรียน</h2><p class="c">ศูนย์ฝึกกีฬาเยาวชน (โรงเรียนกีฬากรุงเทพมหานคร) ' + escapeHtml(discLoc(r.site)) + '</p><table>' +
+        row('ชื่อ-นามสกุล', r.studentName) + row('เลขทะเบียนนักเรียน', s.regId) + row('ชนิดกีฬา / ชั้น', [r.sport, s.grade].filter(Boolean).join(' / ')) +
+        row('วันที่ / เวลา', toThaiDateString(r.incidentDate) + (r.incidentTime ? ' เวลา ' + r.incidentTime + ' น.' : '')) + row('สถานที่', r.place) +
+        row('ความผิดตามระเบียบ', (r.ruleCode ? 'ข้อ ' + r.ruleCode + ' ' : '') + r.ruleText) + row('พฤติการณ์', r.detail) +
+        row('การลงโทษ', r.type === 'ตักเตือน' ? 'ว่ากล่าวตักเตือน' : 'ตัดคะแนนความประพฤติ ' + r.points + ' คะแนน') + row('สถานะ', r.status) +
+        '</table><div class="sig">' +
+        '<div>ลงชื่อ ...................................................<br>(' + escapeHtml(r.studentName) + ')<br>ผู้กระทำผิด</div>' +
+        '<div>ลงชื่อ ...................................................<br>(' + escapeHtml(r.reporter || '...................................................') + ')<br>ผู้รายงาน</div>' +
+        '<div>ลงชื่อ ...................................................<br>(...................................................)<br>ครูดูแลนักเรียนประจำวัน / ครูปกครอง</div>' +
+        '<div>ลงชื่อ ...................................................<br>(' + escapeHtml(r.approver || '...................................................') + ')<br>ผู้มีอำนาจลงโทษ</div>' +
+        '</div></body></html>');
+      w.document.close();
+    }
+
+    function exportDiscCsv() {
+      var cols = [['incidentDate', 'วันที่'], ['incidentTime', 'เวลา'], ['studentName', 'ชื่อ-นามสกุล'], ['studentKey', 'เลขทะเบียน'], ['sport', 'กีฬา'], ['site', 'ศูนย์ฝึก (ตอนกระทำผิด)'], ['type', 'ประเภท'], ['ruleCode', 'ข้อ'], ['ruleText', 'ความผิด'], ['points', 'คะแนน'], ['place', 'สถานที่'], ['detail', 'พฤติการณ์'], ['reporter', 'ผู้รายงาน'], ['approver', 'ผู้ลงโทษ'], ['status', 'สถานะ'], ['cancelReason', 'เหตุผลที่ยกเลิก'], ['createdBy', 'บันทึกโดย']];
+      var q = function(s) { s = s == null ? '' : String(s); return '"' + s.replace(/"/g, '""') + '"'; };
+      var lines = [cols.map(function(c) { return q(c[1]); }).join(',')];
+      discYearRecords().sort(function(a, b) { return String(a.incidentDate).localeCompare(String(b.incidentDate)); }).forEach(function(r) {
+        lines.push(cols.map(function(c) { return c[0] === 'incidentDate' ? q(toThaiDateString(r.incidentDate)) : c[0] === 'site' ? q(discLoc(r.site)) : q(r[c[0]]); }).join(','));
+      });
+      var blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+      var link = document.createElement('a');
+      link.href = URL.createObjectURL(blob); link.download = 'ฝ่ายปกครอง_ปีการศึกษา' + disc.year + '.csv';
+      document.body.appendChild(link); link.click(); setTimeout(function() { URL.revokeObjectURL(link.href); link.remove(); }, 500);
+    }
 
     // ======================= จัดการข้อมูลนักเรียน =======================
     var stuMgr = { data: [], sports: [], isAdmin: false, status: 'study', sport: 'all', page: 1, pageSize: 50, pending: false, total: 0 };
@@ -2209,6 +2628,7 @@
       { t: 'ภาพรวมและบุคลากร', keys: ['dashboard', 'staff'] },
       { t: 'นักเรียน', keys: ['students', 'studentManage', 'applications'] },
       { t: 'ฝ่ายสนับสนุน', keys: ['injury', 'sportsScience'] },
+      { t: 'ฝ่ายปกครอง', keys: ['discipline', 'disciplineAll'] },
       { t: 'เว็บไซต์', keys: ['news', 'achievements', 'banners'] },
       { t: 'งานบริหารทั่วไป', keys: ['assets', 'forms'] },
       { t: 'ระบบ', keys: ['logs'] }
@@ -2226,7 +2646,9 @@
       banners: 'เพิ่ม แก้ไข และจัดลำดับ Banner หน้าแรก และเปลี่ยนโลโก้เว็บไซต์',
       assets: 'จัดการทะเบียนครุภัณฑ์ บันทึกการตรวจสอบประจำปี และพิมพ์ป้าย QR',
       forms: 'อัปโหลด แก้ไข และลบแบบฟอร์มโรงเรียน (ดาวน์โหลดได้ทุกคนอยู่แล้ว)',
-      logs: 'ดูประวัติการใช้งานระบบของผู้ใช้ทุกคน'
+      logs: 'ดูประวัติการใช้งานระบบของผู้ใช้ทุกคน',
+      discipline: 'ครูปกครอง: บันทึกความผิดและตัดคะแนนความประพฤติ เฉพาะนักเรียนศูนย์ฝึกของตน (ตามสถานที่ทำงานในข้อมูลบุคลากร) ตัดเกิน 10 คะแนนต้องรออนุมัติ',
+      disciplineAll: 'หัวหน้าฝ่ายปกครอง: ดูและบันทึกได้ทุกศูนย์ฝึก อนุมัติ/ยกเลิกรายการ และบันทึกลดโทษ'
     };
     // ชุดสิทธิ์สำเร็จรูปตามงาน (เลือกแล้วยังปรับรายข้อได้ก่อนบันทึก)
     var UA_PRESETS = [
@@ -2236,7 +2658,9 @@
       { t: 'ฝ่ายกายภาพบำบัด', keys: ['students', 'injury'] },
       { t: 'ฝ่ายวิทยาศาสตร์การกีฬา', keys: ['students', 'sportsScience'] },
       { t: 'งานบุคคล', keys: ['dashboard', 'staff', 'forms'] },
-      { t: 'งานพัสดุ', keys: ['assets'] }
+      { t: 'งานพัสดุ', keys: ['assets'] },
+      { t: 'ครูปกครอง', keys: ['students', 'discipline'] },
+      { t: 'หัวหน้าฝ่ายปกครอง', keys: ['students', 'disciplineAll'] }
     ];
 
     function uaModKeys() {
