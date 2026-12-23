@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ศูนย์ฝึกกีฬาเยาวชน กทม.</title>
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<style>
+  :root { --pri: #0a5833; --pri2: #148249; --bg: #f3f6f4; --card: #fff; --mut: #6b7280; --line: #e5e7eb; --red: #c0392b; --amber: #b7791f; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Sarabun', system-ui, sans-serif; background: var(--bg); color: #1f2937; font-size: 16px; -webkit-font-smoothing: antialiased; }
+  .top { background: linear-gradient(135deg, var(--pri), var(--pri2)); color: #fff; padding: 18px 16px 52px; }
+  .top .row { display: flex; align-items: center; gap: 12px; }
+  .top img { width: 44px; height: 44px; object-fit: contain; background: #fff; border-radius: 50%; padding: 3px; }
+  .top .out { margin-left: auto; border: 1px solid rgba(255,255,255,.7); background: rgba(255,255,255,.12); color: #fff; font: inherit; font-size: 13.5px; font-weight: 600; padding: 6px 12px; border-radius: 99px; flex: none; }
+  .top h1 { font-size: 18px; margin: 0; line-height: 1.3; }
+  .top small { opacity: .85; font-size: 13px; }
+  .wrap { max-width: 560px; margin: -38px auto 24px; padding: 0 12px; }
+  .card { background: var(--card); border-radius: 14px; box-shadow: 0 2px 10px rgba(0,0,0,.06); padding: 16px; margin-bottom: 12px; }
+  .card h2 { font-size: 16px; margin: 0 0 10px; color: var(--pri); }
+  label { display: block; font-weight: 600; font-size: 14px; margin: 10px 0 4px; }
+  label .h { font-weight: 400; color: var(--mut); font-size: 12.5px; }
+  input, select, textarea { width: 100%; font: inherit; padding: 10px 12px; border: 1px solid #cfd6d2; border-radius: 10px; background: #fff; }
+  textarea { min-height: 80px; }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--pri2); border-color: transparent; }
+  .btn { display: block; width: 100%; border: 0; border-radius: 10px; padding: 12px; font: inherit; font-weight: 700; background: var(--pri); color: #fff; margin-top: 14px; cursor: pointer; }
+  .btn.sec { background: #e8f1ec; color: var(--pri); }
+  .btn.red { background: var(--red); }
+  .btn.sm { display: inline-block; width: auto; padding: 6px 12px; margin: 0; font-size: 13.5px; }
+  .btn:disabled { opacity: .6; }
+  .err { color: var(--red); font-size: 14px; margin-top: 8px; }
+  .mut { color: var(--mut); font-size: 13.5px; }
+  .center { text-align: center; }
+  .tabs { display: flex; gap: 6px; background: #fff; border-radius: 12px; padding: 4px; box-shadow: 0 2px 10px rgba(0,0,0,.06); margin-bottom: 12px; }
+  .tabs button { flex: 1; border: 0; background: none; font: inherit; font-size: 14.5px; padding: 9px 4px; border-radius: 9px; color: var(--mut); font-weight: 600; }
+  .tabs button.on { background: var(--pri); color: #fff; }
+  .prof { display: flex; gap: 14px; align-items: center; }
+  .prof .ph { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; background: #e8f1ec; flex: none; display: flex; align-items: center; justify-content: center; font-size: 28px; color: var(--pri); font-weight: 700; }
+  .prof .nm { font-size: 18px; font-weight: 700; }
+  .kv { display: grid; grid-template-columns: 110px 1fr; gap: 6px 10px; font-size: 14.5px; margin-top: 12px; }
+  .kv dt { color: var(--mut); } .kv dd { margin: 0; }
+  .score { display: flex; align-items: center; gap: 16px; }
+  .ring { --v: 100; width: 96px; height: 96px; border-radius: 50%; flex: none; background: conic-gradient(var(--c, var(--pri2)) calc(var(--v) * 1%), #e5e7eb 0); display: flex; align-items: center; justify-content: center; }
+  .ring span { width: 76px; height: 76px; border-radius: 50%; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 24px; font-weight: 700; line-height: 1; }
+  .ring span small { font-size: 11.5px; color: var(--mut); font-weight: 400; margin-top: 3px; }
+  .item { border-top: 1px solid var(--line); padding: 10px 0; }
+  .item:first-of-type { border-top: 0; }
+  .item .t { font-weight: 600; }
+  .pill { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 99px; background: #e8f1ec; color: var(--pri); font-weight: 600; margin-right: 4px; }
+  .pill.red { background: #fdecea; color: var(--red); } .pill.amber { background: #fdf3e1; color: var(--amber); } .pill.gray { background: #eef0f2; color: #4b5563; }
+  .warn { background: #fdecea; color: var(--red); border-radius: 10px; padding: 10px 12px; font-size: 14px; margin-top: 12px; }
+  .stu { display: flex; align-items: center; gap: 10px; padding: 10px 4px; border-top: 1px solid var(--line); cursor: pointer; }
+  .stu:first-child { border-top: 0; }
+  .stu .ph { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: #e8f1ec; flex: none; display: flex; align-items: center; justify-content: center; color: var(--pri); font-weight: 700; }
+  .stu .i { flex: 1; min-width: 0; } .stu .i div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .stu .p { font-weight: 700; font-size: 17px; }
+  .seg { display: flex; gap: 6px; margin-top: 4px; } .seg button { flex: 1; border: 1px solid #cfd6d2; background: #fff; border-radius: 10px; padding: 9px 4px; font: inherit; font-size: 14px; }
+  .seg button.on { background: var(--pri); color: #fff; border-color: var(--pri); }
+  .loading { text-align: center; padding: 40px 0; color: var(--mut); }
+  .spin { width: 28px; height: 28px; border: 3px solid #cfe3d8; border-top-color: var(--pri); border-radius: 50%; animation: s 1s linear infinite; margin: 0 auto 10px; }
+  @keyframes s { to { transform: rotate(360deg); } }
+  .hidden { display: none !important; }
+  .foot { text-align: center; margin-top: 6px; }
+  .foot a { color: var(--mut); font-size: 13.5px; }
+  /* ขออนุญาตออกนอกโรงเรียน */
+  .qrbox { width: 240px; max-width: 80%; margin: 6px auto 0; background: #fff; padding: 6px; border-radius: 12px; border: 1px solid var(--line); }
+  .qrbox svg { width: 100%; height: auto; display: block; }
+  .lvc { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; text-align: center; }
+  .lvc div { background: #f3f6f4; border-radius: 10px; padding: 8px 2px; } .lvc b { display: block; font-size: 20px; color: var(--pri); } .lvc span { font-size: 12px; color: var(--mut); }
+  .btn.big { font-size: 19px; padding: 18px 12px; }
+  .scan.ok { border: 3px solid var(--pri2); } .scan.warn { border: 3px solid var(--amber); } .scan.bad { border: 3px solid var(--red); }
+  .scan .msg { font-size: 18px; font-weight: 700; margin-bottom: 12px; text-align: center; }
+  .scan.ok .msg { color: var(--pri); } .scan.warn .msg { color: var(--amber); } .scan.bad .msg { color: var(--red); }
+  .tabs button { white-space: nowrap; }
+  .bigph { width: 150px; height: 150px; border-radius: 14px; object-fit: cover; background: #e8f1ec; display: inline-flex; align-items: center; justify-content: center; font-size: 56px; color: var(--pri); font-weight: 700; margin-bottom: 8px; }
+  .lvt { width: 100%; border-collapse: collapse; font-size: 14px; } .lvt th, .lvt td { border-bottom: 1px solid var(--line); padding: 6px 4px; text-align: center; } .lvt th { color: var(--mut); font-weight: 600; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #111827; color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px; z-index: 9; max-width: 90%; }
+</style>
+</head>
+<body>
+<div class="top"><div class="row">
+  <img id="logo" class="hidden" alt="">
+  <div><h1 id="title">ศูนย์ฝึกกีฬาเยาวชน กทม.</h1><small id="subtitle">โรงเรียนกีฬากรุงเทพมหานคร</small></div>
+  <button id="outbtn" class="out hidden" onclick="doUnlink()">ออกจากระบบ</button>
+</div></div>
+<div class="wrap" id="app"><div class="card loading"><div class="spin"></div>กำลังโหลด...</div></div>
+
+<script>
+// ====== ตั้งค่า ======
+var LIFF_ID = 'ใส่_LIFF_ID_ตรงนี้';   // เช่น 2001234567-AbCdEfGh
+var API_URL = 'https://script.google.com/macros/s/AKfycbzEF0T915dJ5i4FwYEWBpLR__oUq0o6YXzZuUdrnaTs5-GC6EgfxeDZiMXJXbkm9RuJ/exec';
+// ลิงก์ในเมนู LINE: https://liff.line.me/<LIFF_ID>?p=member (นักเรียน/บุคลากร) | ?p=discipline | ?p=leave (ครูอนุมัติออก) | ?p=guard (รปภ.)
+
+var S = { page: '', entry: '', token: '', kind: '', user: null, data: null };
+var PAGES = {
+  member:     { kind: '',        title: 'นักเรียน / บุคลากร', sub: 'เข้าสู่ระบบ' },
+  student:    { kind: 'student', title: 'นักเรียน', sub: 'ข้อมูลของฉัน' },
+  staff:      { kind: 'staff',   title: 'บุคลากร', sub: 'ระบบหลังบ้านเว็บโรงเรียน' },
+  discipline: { kind: 'staff',   title: 'ฝ่ายปกครอง', sub: 'บันทึกคะแนนความประพฤติ' },
+  leave:      { kind: 'staff',   title: 'อนุมัติออกนอกโรงเรียน', sub: 'ครูผู้ฝึกสอน / ครูกีฬา' },
+  guard:      { kind: 'staff',   title: 'รปภ. ตรวจนักเรียนออก-เข้า', sub: 'สแกน QR ใบผ่านออก' }
+};
+
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function(c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function app(html) { $('app').innerHTML = html; }
+function loading(msg) { app('<div class="card loading"><div class="spin"></div>' + esc(msg || 'กำลังโหลด...') + '</div>'); }
+function toast(msg) { var d = document.createElement('div'); d.className = 'toast'; d.textContent = msg; document.body.appendChild(d); setTimeout(function() { d.remove(); }, 2600); }
+function fail(msg) { app('<div class="card center"><p class="err">' + esc(msg) + '</p><button class="btn sec" onclick="location.reload()">ลองใหม่</button></div>'); }
+
+function api(action, payload) {
+  return fetch(API_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ fn: 'apiRouter', args: [action, payload || {}, S.token || ''] }) })
+    .then(function(r) { if (!r.ok) throw new Error('ติดต่อระบบไม่ได้ (' + r.status + ')'); return r.json(); })
+    .then(function(j) {
+      if (j && j.__error) throw new Error(j.__error);
+      var r = j && j.result;
+      if (!r || !r.success) {
+        var m = (r && r.message) || 'เกิดข้อผิดพลาด';
+        if (/Unauthorized|Session Expired/.test(m)) { setTimeout(function() { location.reload(); }, 1200); m = 'หมดเวลาใช้งาน กำลังเข้าสู่ระบบใหม่...'; }
+        throw new Error(m.replace(/^Error:\s*/, ''));
+      }
+      return r.data;
+    });
+}
+
+function idToken() { try { return liff.getIDToken(); } catch (e) { return null; } }
+
+function pageFromUrl() {
+  var q = new URLSearchParams(location.search);
+  var p = q.get('p');
+  if (!p && q.get('liff.state')) { try { p = new URLSearchParams(q.get('liff.state').replace(/^[^?]*\?/, '')).get('p'); } catch (e) {} }
+  return PAGES[p] ? p : '';
+}
+
+// ====== เริ่มต้น ======
+(function start() {
+  try { var lg = localStorage.getItem('school_logo'); if (lg) { $('logo').src = lg; $('logo').classList.remove('hidden'); } } catch (e) {}
+  if (LIFF_ID.indexOf('ใส่_') === 0) return fail('ยังไม่ได้ใส่ LIFF_ID ในไฟล์ line.html');
+  liff.init({ liffId: LIFF_ID }).then(function() {
+    if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
+    S.page = pageFromUrl();
+    if (!S.page) return showMenu();
+    openPage(S.page);
+  }).catch(function(e) { fail('เปิดจาก LINE ไม่สำเร็จ: ' + e.message); });
+})();
+
+function showMenu() {
+  $('title').textContent = 'ศูนย์ฝึกกีฬาเยาวชน กทม.';
+  app('<div class="card"><h2>เลือกเมนู</h2>' +
+    '<button class="btn" onclick="openPage(\'member\')">นักเรียน / บุคลากร</button>' +
+    '<button class="btn sec" onclick="openPage(\'discipline\')">ฝ่ายปกครอง</button>' +
+    '<button class="btn sec" onclick="openPage(\'leave\')">อนุมัติออกนอกโรงเรียน</button>' +
+    '<button class="btn sec" onclick="openPage(\'guard\')">รปภ. สแกน QR</button></div>');
+}
+
+function openPage(p) {
+  if (p === 'member') return openMember();
+  S.page = p; S.kind = PAGES[p].kind;
+  $('title').textContent = PAGES[p].title; $('subtitle').textContent = PAGES[p].sub;
+  loading('กำลังตรวจสอบบัญชี...');
+  api('liffAuto', { idToken: idToken(), kind: S.kind }).then(function(d) {
+    if (!d.linked) return showLogin(d.message);
+    afterLogin(d);
+  }).catch(function(e) { fail(e.message); });
+}
+
+// ปุ่มเดียวสำหรับนักเรียนและบุคลากร: ถ้าเคยผูกไว้แบบไหนเข้าแบบนั้นเลย ถ้าไม่เคยให้เลือกแล้วล็อกอิน (บัญชีแยกกัน)
+function openMember() {
+  S.entry = 'member';
+  setHead('member');
+  loading('กำลังตรวจสอบบัญชี...');
+  var t = idToken();
+  Promise.all([api('liffAuto', { idToken: t, kind: 'student' }), api('liffAuto', { idToken: t, kind: 'staff' })]).then(function(r) {
+    var stu = r[0], stf = r[1];
+    if (stu.linked && stf.linked) {
+      S.both = { student: stu, staff: stf };
+      app('<div class="card"><h2>เข้าใช้งานในฐานะ</h2><p class="mut">LINE นี้ผูกไว้ทั้งบัญชีนักเรียนและบุคลากร</p>' +
+        '<button class="btn" onclick="useKind(\'student\')">นักเรียน · ' + esc(stu.name) + '</button>' +
+        '<button class="btn" onclick="useKind(\'staff\')">บุคลากร · ' + esc((stf.user || {}).name || '') + '</button></div>');
+      return;
+    }
+    if (stu.linked) { S.both = { student: stu }; return useKind('student'); }
+    if (stf.linked) { S.both = { staff: stf }; return useKind('staff'); }
+    S.kind = 'student'; S.page = 'student';
+    showLogin(stu.message || stf.message);
+  }).catch(function(e) { fail(e.message); });
+}
+
+function useKind(k) { S.kind = k; S.page = k; setHead(k); afterLogin(S.both[k]); }
+function setHead(p) { $('title').textContent = PAGES[p].title; $('subtitle').textContent = PAGES[p].sub; }
+function switchLoginKind(k) { S.kind = k; S.page = k; showLogin(); }
+
+function afterLogin(d) {
+  if (S.entry === 'member') setHead(S.page);
+  S.token = d.token; S.user = d.user || { name: d.name };
+  $('outbtn').classList.remove('hidden');
+  if (S.page === 'student') return loadStudent();
+  if (S.page === 'staff') return staffHome();
+  if (S.page === 'discipline') return loadDiscipline();
+  if (S.page === 'leave') return loadLeave();
+  if (S.page === 'guard') return loadGuard();
+}
+
+// ====== ล็อกอิน (แยกนักเรียน / บุคลากร) ======
+function showLogin(msg) {
+  var stu = S.kind === 'student';
+  if (S.entry === 'member') setHead('member');
+  var seg = S.entry === 'member' ? '<div class="tabs">' +
+    '<button class="' + (stu ? 'on' : '') + '" onclick="switchLoginKind(\'student\')">นักเรียน</button>' +
+    '<button class="' + (!stu ? 'on' : '') + '" onclick="switchLoginKind(\'staff\')">บุคลากร</button></div>' : '';
+  app(seg + '<div class="card"><h2>' + (stu ? 'เข้าสู่ระบบนักเรียน' : 'เข้าสู่ระบบบุคลากร') + '</h2>' +
+    '<p class="mut">เข้าสู่ระบบครั้งแรกครั้งเดียว ครั้งต่อไปเปิดจาก LINE ได้ทันที</p>' +
+    (msg ? '<p class="err">' + esc(msg) + '</p>' : '') +
+    '<label>' + (stu ? 'รหัสนักเรียน <span class="h">(เลขทะเบียนนักเรียน)</span>' : (S.page === 'guard' ? 'ชื่อผู้ใช้ หรือเลขบัตรประชาชน' : 'เลขบัตรประชาชน <span class="h">(13 หลัก)</span>')) + '</label>' +
+    '<input id="lu" inputmode="' + (stu || S.page === 'guard' ? 'text' : 'numeric') + '" autocomplete="username">' +
+    '<label>' + (S.page === 'guard' ? 'รหัสผ่าน <span class="h">(บุคลากรใช้วันเกิด 8 หลัก พ.ศ.)</span>' : 'วันเกิด <span class="h">(วันเดือนปี พ.ศ. 8 หลัก เช่น 31072553)</span>') + '</label>' +
+    '<input id="lp" type="password" inputmode="' + (S.page === 'guard' ? 'text' : 'numeric') + '" autocomplete="current-password" onkeydown="if(event.key===\'Enter\')doLogin()">' +
+    '<div id="lerr" class="err"></div>' +
+    '<button class="btn" id="lbtn" onclick="doLogin()">เข้าสู่ระบบ</button></div>' +
+    (S.page === 'discipline' ? '<p class="mut center">หน้านี้สำหรับครูฝ่ายปกครองและผู้ดูแลระบบเท่านั้น</p>' : '') +
+    (S.page === 'leave' ? '<p class="mut center">หน้านี้สำหรับครูผู้ฝึกสอน / ครูกีฬา ที่ได้รับสิทธิ์อนุมัติ</p>' : '') +
+    (S.page === 'guard' ? '<p class="mut center">หน้านี้สำหรับเจ้าหน้าที่รักษาความปลอดภัย</p>' : ''));
+}
+
+function doLogin() {
+  var u = $('lu').value.trim(), p = $('lp').value.trim();
+  if (!u || !p) { $('lerr').textContent = 'กรุณากรอกให้ครบ'; return; }
+  $('lbtn').disabled = true; $('lerr').textContent = '';
+  var act = S.kind === 'student' ? 'liffLoginStudent' : 'liffLoginStaff';
+  var payload = S.kind === 'student' ? { idToken: idToken(), regId: u, password: p } : { idToken: idToken(), username: u, password: p };
+  api(act, payload).then(afterLogin).catch(function(e) { $('lbtn').disabled = false; $('lerr').textContent = e.message; });
+}
+
+function logoutLink() { return '<button class="btn sec" style="color:var(--red)" onclick="doUnlink()">ออกจากระบบ</button>'; }
+function doUnlink() {
+  if (!confirmBox('ออกจากระบบ? ครั้งต่อไปต้องกรอกรหัสใหม่')) return;
+  loading('กำลังออกจากระบบ...');
+  api('liffUnlink', { idToken: idToken(), kind: S.kind }).then(function() {
+    S.token = ''; S.user = null; $('outbtn').classList.add('hidden');
+    try { sessionStorage.removeItem('school_session'); } catch (e) {}
+    toast('ออกจากระบบแล้ว'); showLogin();
+  }).catch(function(e) { fail(e.message); });
+}
+
+// ====== บุคลากร: หน้าแรก (เข้าหลังบ้าน / ออกจากระบบ) ======
+function staffHome() {
+  var u = S.user || {};
+  app('<div class="card"><div class="prof"><div class="ph">' + esc(String(u.name || '?').replace(/^(นาย|นางสาว|นาง)\s*/, '').charAt(0)) + '</div>' +
+    '<div><div class="nm">' + esc(u.name || '') + '</div><div class="mut">' + (u.role === 'admin' ? 'ผู้ดูแลระบบ' : 'บุคลากร') + '</div></div></div>' +
+    '<button class="btn" onclick="goBackend()">เข้าระบบหลังบ้านเว็บโรงเรียน</button>' +
+    (hasMod('leaveApprove') || hasMod('leaveAll') ? '<button class="btn sec" onclick="openPage(\'leave\')">อนุมัติออกนอกโรงเรียน / กลับบ้าน</button>' : '') +
+    (hasMod('leaveGuard') || hasMod('leaveAll') ? '<button class="btn sec" onclick="openPage(\'guard\')">รปภ. สแกน QR นักเรียนออก-เข้า</button>' : '') +
+    '</div>' + logoutLink());
+}
+function confirmBox(m) { return window.confirm(m); }
+
+// ====== บุคลากร: เปิดหลังบ้านเว็บโรงเรียน ======
+function goBackend() {
+  try {
+    sessionStorage.setItem('school_session', S.token);
+    sessionStorage.setItem('school_nav', JSON.stringify({ view: 'admin' }));
+  } catch (e) {}
+  location.replace('./');
+}
+
+// ====== นักเรียน ======
+var stuTab = 'me';
+function loadStudent() {
+  loading();
+  api('liffStudentHome', {}).then(function(d) { S.data = d; renderStudent(); }).catch(function(e) { fail(e.message); });
+}
+
+function photoOrInitial(url, name, cls) {
+  var init = esc(String(name || '?').replace(/^(ด\.ช\.|ด\.ญ\.|นาย|นางสาว)\s*/, '').charAt(0));
+  return url ? '<img class="' + cls + '" src="' + esc(url) + '" alt="" onerror="this.outerHTML=\'<div class=&quot;' + cls + '&quot;>' + init + '</div>\'">' : '<div class="' + cls + '">' + init + '</div>';
+}
+
+function thDate(s) {
+  if (!s) return '';
+  var m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})$/), d, mo, y;
+  if (m) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+  else { m = String(s).split('/'); if (m.length !== 3) return s; d = +m[0]; mo = +m[1]; y = +m[2]; }
+  if (y < 2400) y += 543;
+  var M = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+  return d + ' ' + M[mo - 1] + ' ' + String(y).slice(-2);
+}
+
+function ringHtml(remain, full) {
+  var v = full ? Math.round(remain / full * 100) : 0;
+  var c = remain <= full / 3 ? 'var(--red)' : (remain <= full * 2 / 3 ? 'var(--amber)' : 'var(--pri2)');
+  return '<div class="ring" style="--v:' + v + ';--c:' + c + '"><span>' + remain + '<small>จาก ' + full + '</small></span></div>';
+}
+
+function renderStudent() {
+  var d = S.data, p = d.profile;
+  var tabs = '<div class="tabs">' + [['me', 'ข้อมูลของฉัน'], ['pass', 'ใบผ่านออก'], ['disc', 'ความประพฤติ'], ['physio', 'กายภาพ']].map(function(t) {
+    return '<button class="' + (stuTab === t[0] ? 'on' : '') + '" onclick="stuTab=\'' + t[0] + '\';renderStudent()">' + t[1] + '</button>';
+  }).join('') + '</div>';
+  var body = '';
+  if (stuTab === 'me') {
+    body = '<div class="card"><div class="prof">' + photoOrInitial(p.photo, p.name, 'ph') +
+      '<div><div class="nm">' + esc((p.prefix || '') + p.name) + '</div><div class="mut">' + esc(p.sport) + '</div></div></div>' +
+      '<dl class="kv"><dt>รหัสนักเรียน</dt><dd>' + esc(p.regId) + '</dd><dt>ชั้นเรียน</dt><dd>' + esc(p.grade || '-') + '</dd>' +
+      '<dt>สถานที่เรียน</dt><dd>' + esc(p.location || '-') + '</dd></dl></div>';
+    if (d.discipline && !d.discipline.error) {
+      body += '<div class="card" onclick="stuTab=\'disc\';renderStudent()"><h2>คะแนนความประพฤติ</h2><div class="score">' + ringHtml(d.discipline.remain, d.discipline.fullScore) +
+        '<div class="mut">ปีการศึกษา ' + esc(d.discipline.academicYear) + '<br>ถูกตัด ' + d.discipline.deducted + ' คะแนน</div></div></div>';
+    }
+    if (d.bookings.length) body += '<div class="card"><h2>นัดกายภาพที่จะถึง</h2>' + bookingList(d.bookings.slice(0, 2)) + '</div>';
+  } else if (stuTab === 'pass') {
+    body = stuPassBody();
+  } else if (stuTab === 'disc') {
+    var ds = d.discipline;
+    if (!ds) body = '<div class="card mut center">ยังไม่เปิดใช้ระบบคะแนนความประพฤติ</div>';
+    else if (ds.error) body = '<div class="card err">' + esc(ds.error) + '</div>';
+    else {
+      body = '<div class="card"><div class="score">' + ringHtml(ds.remain, ds.fullScore) + '<div><div style="font-weight:700">คะแนนคงเหลือ</div>' +
+        '<div class="mut">ปีการศึกษา ' + esc(ds.academicYear) + '<br>ถูกตัด ' + ds.deducted + ' คะแนน · ตักเตือน ' + ds.warns + ' ครั้ง</div></div></div>' +
+        (ds.top ? '<div class="warn">' + esc(ds.top) + '</div>' : '') + '</div>';
+      body += '<div class="card"><h2>ประวัติ</h2>' + (ds.records.length ? ds.records.map(function(r) {
+        var pill = r.type === 'หักคะแนน' ? '<span class="pill red">-' + r.points + '</span>' : (r.type === 'ลดโทษ' ? '<span class="pill">+' + r.points + ' ลดโทษ</span>' : '<span class="pill amber">ตักเตือน</span>');
+        return '<div class="item"><div>' + pill + '<span class="mut">' + thDate(r.date) + '</span></div><div class="t">' + esc(r.rule) + '</div>' +
+          (r.detail ? '<div class="mut">' + esc(r.detail) + '</div>' : '') + '</div>';
+      }).join('') : '<p class="mut">ไม่มีรายการ เยี่ยมมาก!</p>') + '</div>';
+    }
+  } else {
+    body = '<div class="card"><h2>นัดที่จะถึง</h2>' + (d.bookings.length ? bookingList(d.bookings) : '<p class="mut">ไม่มีนัด</p>') + '</div>';
+    body += '<div class="card"><h2>ประวัติการรักษา</h2>' + (d.physioError ? '<p class="err">' + esc(d.physioError) + '</p>' : '') +
+      (d.injuries.length ? d.injuries.map(function(r) {
+        var fu = /follow/i.test(r.type);
+        return '<div class="item"><div><span class="pill ' + (fu ? 'gray' : '') + '">' + (fu ? 'ติดตามอาการ' : 'บาดเจ็บใหม่') + '</span><span class="mut">' + thDate(r.date) + '</span></div>' +
+          (r.part || r.diagnosis ? '<div class="t">' + esc([r.part, r.side].filter(Boolean).join(' · ')) + '</div>' + (r.diagnosis ? '<div>' + esc(r.diagnosis) + '</div>' : '') : '') +
+          (r.treatment ? '<div class="mut">การรักษา: ' + esc(r.treatment) + '</div>' : '') + (r.by ? '<div class="mut">ผู้รักษา: ' + esc(r.by) + '</div>' : '') + '</div>';
+      }).join('') : '<p class="mut">ไม่มีประวัติ</p>') + '</div>';
+  }
+  app(tabs + body + logoutLink());
+}
+
+function bookingList(list) {
+  return list.map(function(b) {
+    return '<div class="item"><div class="t">' + thDate(b.date) + ' · ' + esc(b.time) + '</div><div class="mut">' + esc([b.site, b.physio].filter(Boolean).join(' · ')) + '</div>' +
+      (b.symptom ? '<div class="mut">อาการ: ' + esc(b.symptom) + '</div>' : '') + '</div>';
+  }).join('');
+}
+
+// ====== ฝ่ายปกครอง (ครูฝ่ายปกครอง + แอดมิน) ======
+var D = { q: '', sel: null, form: null };
+function canDiscipline() {
+  var u = S.user || {};
+  return u.role === 'admin' || (u.modules || []).indexOf('discipline') !== -1 || (u.modules || []).indexOf('disciplineAll') !== -1;
+}
+
+function loadDiscipline() {
+  if (!canDiscipline()) {
+    app('<div class="card center"><p class="err">บัญชีนี้ไม่มีสิทธิ์ใช้งานฝ่ายปกครอง</p><p class="mut">หน้านี้สำหรับครูฝ่ายปกครองและผู้ดูแลระบบ หากควรมีสิทธิ์ กรุณาแจ้งผู้ดูแลระบบให้เปิดสิทธิ์ "ฝ่ายปกครอง"</p></div>' + logoutLink());
+    return;
+  }
+  loading();
+  api('getDisciplineData', {}).then(function(d) { S.data = d; buildSummary(); renderDiscList(); }).catch(function(e) { fail(e.message); });
+}
+
+function buildSummary() {
+  var d = S.data, sum = {};
+  d.records.forEach(function(r) {
+    if (r.academicYear !== String(d.currentYear) || r.status === 'ยกเลิก') return;
+    var s = sum[r.studentKey] || (sum[r.studentKey] = { ded: 0, pend: 0, warns: 0 });
+    if (r.status === 'รอพิจารณา') { s.pend++; return; }
+    if (r.type === 'หักคะแนน') s.ded += r.points; else if (r.type === 'ลดโทษ') s.ded -= r.points; else s.warns++;
+  });
+  d.students.forEach(function(st) {
+    var s = sum[st.key] || { ded: 0, pend: 0, warns: 0 };
+    st._ded = Math.max(0, s.ded); st._remain = Math.max(0, d.fullScore - st._ded); st._pend = s.pend; st._warns = s.warns;
+  });
+}
+
+function siteName(s) { return { '1': 'แห่ง 1', '2': 'แห่ง 2', '3': 'แห่ง 3' }[s] || s; }
+
+function renderDiscList() {
+  var d = S.data;
+  var pend = d.records.filter(function(r) { return r.status === 'รอพิจารณา'; });
+  var html = '<div class="card"><div class="mut">' + esc(d.me) + ' · ' + (d.scope.all ? 'ทุกศูนย์' : siteName(d.scope.site)) + ' · ปีการศึกษา ' + esc(d.currentYear) + '</div>' +
+    '<input id="dq" placeholder="ค้นหาชื่อ / รหัส / กีฬา" value="' + esc(D.q) + '" oninput="D.q=this.value;renderStuRows()" style="margin-top:8px"></div>';
+  if (pend.length) {
+    html += '<div class="card"><h2>รอพิจารณา (' + pend.length + ')</h2>' + pend.map(function(r) {
+      return '<div class="item"><div><span class="pill amber">' + esc(r.type) + (r.points ? ' ' + r.points : '') + '</span><span class="mut">' + thDate(r.incidentDate) + '</span></div>' +
+        '<div class="t">' + esc(r.studentName) + '</div><div class="mut">' + esc(r.ruleText) + '</div>' +
+        (d.scope.canApprove ? '<div style="margin-top:6px"><button class="btn sm" onclick="approveRec(\'' + esc(r.id) + '\')">อนุมัติ</button> <button class="btn sm sec" onclick="cancelRec(\'' + esc(r.id) + '\')">ยกเลิก</button></div>'
+          : (r.createdBy === d.me ? '<div style="margin-top:6px"><button class="btn sm sec" onclick="cancelRec(\'' + esc(r.id) + '\')">ยกเลิก</button></div>' : '')) + '</div>';
+    }).join('') + '</div>';
+  }
+  html += '<div class="card" id="srows"></div>' + logoutLink();
+  app(html);
+  renderStuRows();
+}
+
+function renderStuRows() {
+  var q = D.q.replace(/\s+/g, '').toLowerCase();
+  var list = S.data.students.filter(function(s) {
+    if (!q) return true;
+    return ((s.prefix || '') + s.name + (s.regId || '') + (s.sport || '')).replace(/\s+/g, '').toLowerCase().indexOf(q) !== -1;
+  });
+  list.sort(function(a, b) { return (a._remain - b._remain) || String(a.name).localeCompare(String(b.name), 'th'); });
+  var shown = list.slice(0, 80);
+  $('srows').innerHTML = (list.length ? shown.map(function(s) {
+    var c = s._remain <= 20 ? 'var(--red)' : (s._remain <= 40 ? 'var(--amber)' : 'var(--pri)');
+    return '<div class="stu" onclick="openStu(\'' + esc(s.key) + '\')">' + photoOrInitial(s.photo, s.name, 'ph') +
+      '<div class="i"><div style="font-weight:600">' + esc((s.prefix || '') + s.name) + '</div><div class="mut">' + esc([s.sport, s.grade, S.data.scope.all ? siteName(s.site) : ''].filter(Boolean).join(' · ')) + '</div></div>' +
+      '<div class="p" style="color:' + c + '">' + s._remain + '</div></div>';
+  }).join('') : '<p class="mut center">ไม่พบนักเรียน</p>') + (list.length > shown.length ? '<p class="mut center">แสดง 80 จาก ' + list.length + ' คน พิมพ์ค้นหาเพื่อหาคนอื่น</p>' : '');
+}
+
+function stuByKey(k) { return S.data.students.filter(function(s) { return s.key === k; })[0]; }
+
+function openStu(k) {
+  var s = stuByKey(k), d = S.data; D.sel = k;
+  var recs = d.records.filter(function(r) { return r.studentKey === k && r.academicYear === String(d.currentYear) && r.status !== 'ยกเลิก'; })
+    .sort(function(a, b) { return String(b.incidentDate).localeCompare(String(a.incidentDate)); });
+  var reached = d.thresholds.filter(function(t) { return s._ded >= t.at; });
+  var done = d.actions.filter(function(a) { return a.studentKey === k && a.academicYear === String(d.currentYear); }).map(function(a) { return String(a.threshold); });
+  var html = '<div class="card"><a href="#" onclick="renderDiscList();return false;" class="mut">‹ กลับ</a>' +
+    '<div class="prof" style="margin-top:10px">' + photoOrInitial(s.photo, s.name, 'ph') + '<div><div class="nm">' + esc((s.prefix || '') + s.name) + '</div>' +
+    '<div class="mut">' + esc([s.regId, s.sport, s.grade, siteName(s.site)].filter(Boolean).join(' · ')) + '</div></div></div>' +
+    '<div class="score" style="margin-top:14px">' + ringHtml(s._remain, d.fullScore) + '<div class="mut">ถูกตัด ' + s._ded + ' คะแนน<br>ตักเตือน ' + s._warns + ' ครั้ง' + (s._pend ? '<br>รอพิจารณา ' + s._pend + ' รายการ' : '') + '</div></div>' +
+    reached.map(function(t) {
+      var ok = done.indexOf(String(t.at)) !== -1;
+      return '<div class="warn" style="' + (ok ? 'background:#e8f1ec;color:var(--pri)' : '') + '">ครบ ' + t.at + ' คะแนน: ' + esc(t.text) + (ok ? ' (ดำเนินการแล้ว)' : ' <button class="btn sm" style="margin-left:6px" onclick="markAction(\'' + t.at + '\')">บันทึกว่าดำเนินการแล้ว</button>') + '</div>';
+    }).join('') +
+    '<div style="display:flex;gap:8px"><button class="btn red" onclick="newRec(\'หักคะแนน\')">หักคะแนน</button><button class="btn sec" onclick="newRec(\'ตักเตือน\')">ตักเตือน</button></div>' +
+    '<button class="btn sec" onclick="newRec(\'ลดโทษ\')">ลดโทษ (ข้อ 22)</button></div>';
+  html += '<div class="card"><h2>ประวัติปีการศึกษา ' + esc(d.currentYear) + '</h2>' + (recs.length ? recs.map(function(r) {
+    var pill = r.type === 'หักคะแนน' ? '<span class="pill red">-' + r.points + '</span>' : (r.type === 'ลดโทษ' ? '<span class="pill">+' + r.points + ' ลดโทษ</span>' : '<span class="pill amber">ตักเตือน</span>');
+    return '<div class="item"><div>' + pill + (r.status === 'รอพิจารณา' ? '<span class="pill gray">รอพิจารณา</span>' : '') + '<span class="mut">' + thDate(r.incidentDate) + '</span></div>' +
+      '<div class="t">' + (r.ruleCode ? 'ข้อ ' + esc(r.ruleCode) + ' ' : '') + esc(r.ruleText) + '</div>' + (r.detail ? '<div class="mut">' + esc(r.detail) + '</div>' : '') +
+      '<div class="mut">บันทึกโดย ' + esc(r.createdBy) + '</div></div>';
+  }).join('') : '<p class="mut">ยังไม่มีรายการ</p>') + '</div>';
+  app(html);
+  window.scrollTo(0, 0);
+}
+
+function today() { var t = new Date(); return t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2); }
+
+function newRec(type) {
+  var d = S.data, s = stuByKey(D.sel);
+  D.form = { type: type, lv: type === 'ลดโทษ' ? '' : '12' };
+  var html = '<div class="card"><a href="#" onclick="openStu(D.sel);return false;" class="mut">‹ กลับ</a>' +
+    '<h2 style="margin-top:10px">' + esc(type) + ' · ' + esc((s.prefix || '') + s.name) + '</h2>';
+  if (type !== 'ลดโทษ') {
+    var lvs = type === 'ตักเตือน' ? ['12', '16'] : Object.keys(d.levels);
+    html += '<label>ระดับความผิด</label><div class="seg" id="lvseg">' + lvs.map(function(l) {
+      return '<button type="button" class="' + (l === '12' ? 'on' : '') + '" onclick="pickLv(\'' + l + '\')">ข้อ ' + l + '</button>';
+    }).join('') + '</div><div class="mut" id="lvtitle" style="margin-top:4px"></div>' +
+      '<label>ข้อที่กระทำผิด</label><select id="frule" onchange="ruleChanged()"></select>' +
+      '<div id="fothwrap" class="hidden"><label>ระบุความผิด</label><input id="foth"></div>';
+  } else {
+    html += '<label>เหตุผลที่ลดโทษ</label><input id="foth" placeholder="เช่น ทำความดี / มีพฤติกรรมดีขึ้น">';
+  }
+  if (type !== 'ตักเตือน') html += '<label>คะแนน <span class="h" id="fpth"></span></label><input id="fpts" type="number" inputmode="numeric" min="1">';
+  html += '<label>วันที่</label><input id="fdate" type="date" value="' + today() + '">' +
+    '<label>เวลา <span class="h">(ถ้ามี)</span></label><input id="ftime" type="time">' +
+    '<label>สถานที่ <span class="h">(ถ้ามี)</span></label><input id="fplace">' +
+    '<label>' + (type === 'ลดโทษ' ? 'รายละเอียด <span class="h">(ถ้ามี)</span>' : 'พฤติการณ์ที่กระทำผิด') + '</label><textarea id="fdetail"></textarea>' +
+    '<label>ผู้รายงาน</label><input id="frep" value="' + esc(d.me) + '">' +
+    '<div id="ferr" class="err"></div><button class="btn" id="fbtn" onclick="saveRec()">บันทึก</button>' +
+    (d.scope.canApprove ? '' : '<p class="mut">ตัดเกิน 10 คะแนน หรือลดโทษ จะรอหัวหน้าฝ่ายปกครองอนุมัติก่อน</p>') + '</div>';
+  app(html);
+  if (type !== 'ลดโทษ') pickLv('12');
+  window.scrollTo(0, 0);
+}
+
+function pickLv(l) {
+  var d = S.data; D.form.lv = l;
+  Array.prototype.forEach.call($('lvseg').children, function(b) { b.classList.toggle('on', b.textContent === 'ข้อ ' + l); });
+  var L = d.levels[l];
+  $('lvtitle').textContent = L.title + ' · ผู้มีอำนาจ: ' + L.authority;
+  $('frule').innerHTML = '<option value="">-- เลือก --</option>' + (d.rules[l] || []).map(function(t, i) {
+    return '<option value="' + l + '.' + (i + 1) + '">' + l + '.' + (i + 1) + ' ' + esc(t) + '</option>';
+  }).join('');
+  if ($('fpts')) { $('fpts').min = Math.max(1, L.min); $('fpts').max = L.max; $('fpth').textContent = '(' + Math.max(1, L.min) + '–' + L.max + ')'; }
+  ruleChanged();
+}
+
+function ruleChanged() {
+  var w = $('fothwrap'); if (!w) return;
+  var list = S.data.rules[D.form.lv] || [], v = $('frule').value, idx = v ? parseInt(v.split('.')[1], 10) - 1 : -1;
+  w.classList.toggle('hidden', !(D.form.lv === '16' || (idx >= 0 && /อื่น/.test(list[idx] || ''))));
+}
+
+function saveRec() {
+  var f = D.form, val = function(id) { return $(id) ? $(id).value.trim() : ''; };
+  var p = { studentKey: D.sel, type: f.type, ruleCode: val('frule'), ruleText: val('foth'), points: val('fpts'),
+            incidentDate: val('fdate'), incidentTime: val('ftime'), place: val('fplace'), detail: val('fdetail'), reporter: val('frep') };
+  $('fbtn').disabled = true; $('ferr').textContent = '';
+  api('saveDisciplineRecord', p).then(function(r) {
+    toast(r.status === 'รอพิจารณา' ? 'บันทึกแล้ว รอหัวหน้าฝ่ายปกครองอนุมัติ' : 'บันทึกแล้ว');
+    return api('getDisciplineData', {});
+  }).then(function(d) { S.data = d; buildSummary(); openStu(D.sel); })
+    .catch(function(e) { $('fbtn').disabled = false; $('ferr').textContent = e.message; });
+}
+
+function refreshDisc(after) {
+  return api('getDisciplineData', {}).then(function(d) { S.data = d; buildSummary(); after(); });
+}
+
+function approveRec(id) {
+  loading('กำลังอนุมัติ...');
+  api('approveDisciplineRecord', { id: id }).then(function() { toast('อนุมัติแล้ว'); return refreshDisc(renderDiscList); }).catch(function(e) { fail(e.message); });
+}
+
+function cancelRec(id) {
+  var reason = window.prompt('เหตุผลที่ยกเลิกรายการนี้');
+  if (!reason) return;
+  loading('กำลังยกเลิก...');
+  api('cancelDisciplineRecord', { id: id, reason: reason }).then(function() { toast('ยกเลิกแล้ว'); return refreshDisc(renderDiscList); }).catch(function(e) { fail(e.message); });
+}
+
+function markAction(at) {
+  if (!window.confirm('บันทึกว่าดำเนินการตามเกณฑ์ ' + at + ' คะแนนแล้ว (วันนี้)?')) return;
+  loading('กำลังบันทึก...');
+  api('saveDisciplineAction', { studentKey: D.sel, threshold: at, doneDate: today(), academicYear: S.data.currentYear })
+    .then(function() { toast('บันทึกแล้ว'); return refreshDisc(function() { openStu(D.sel); }); }).catch(function(e) { fail(e.message); });
+}
+
+// =====================================================================
+// ====== ขออนุญาตออกนอกโรงเรียน / กลับบ้าน (Leave.gs) ======
+// =====================================================================
+var LV = { tab: 'new', q: '', sel: null, edit: null, data: null, guard: null, gtab: 'scan', gq: '', site: '', scan: null, mine: null };
+var LV_REASONS = ['กลับบ้าน', 'พบแพทย์ / โรงพยาบาล', 'ธุระครอบครัว', 'แข่งขัน / เก็บตัว', 'อื่น ๆ'];
+function hasMod(m) { var u = S.user || {}; return u.role === 'admin' || (u.modules || []).indexOf(m) !== -1; }
+function lvSite(s) { return s ? 'แห่ง ' + s : '-'; }
+function lvTime(s) { return String(s || '').slice(11, 16); }
+function lvPill(r) {
+  if (r.status === 'ยกเลิก') return '<span class="pill gray">ยกเลิก</span>';
+  if (r.status === 'กลับแล้ว') return '<span class="pill">กลับแล้ว ' + lvTime(r.inAt) + '</span>';
+  if (r.status === 'ออกแล้ว') return '<span class="pill ' + (r.late ? 'red' : 'amber') + '">' + (r.late ? 'เลยเวลากลับ' : 'ออกแล้ว') + ' ' + lvTime(r.outAt) + '</span>';
+  return '<span class="pill">อนุมัติแล้ว</span>';
+}
+function lvWhen(r) {
+  var out = thDate(r.leaveDate) + (r.leaveTime ? ' ' + r.leaveTime : '');
+  var back = (r.returnDate && r.returnDate !== r.leaveDate ? thDate(r.returnDate) + ' ' : '') + (r.returnTime || '');
+  return 'ออก ' + out + (back ? ' · กลับ ' + back : '');
+}
+function lvCounts(c) {
+  c = c || {};
+  return '<div class="lvc">' + [['อนุมัติ', c.approved], ['ออกแล้ว', c.left], ['กลับแล้ว', c.returned], ['ยังไม่กลับ', c.stillOut], ['ยังไม่ออก', c.notLeft]].map(function(x) {
+    return '<div><b>' + (x[1] || 0) + '</b><span>' + x[0] + '</span></div>';
+  }).join('') + '</div>';
+}
+
+// ---------- นักเรียน: แท็บ "ใบผ่านออก" ----------
+function stuPassBody() {
+  if (!LV.mine) {
+    api('liffLeaveMine', {}).then(function(d) { LV.mine = d; if (stuTab === 'pass') renderStudent(); })
+      .catch(function(e) { LV.mine = { error: e.message, items: [] }; if (stuTab === 'pass') renderStudent(); });
+    return '<div class="card loading"><div class="spin"></div>กำลังโหลด...</div>';
+  }
+  if (LV.mine.error) return '<div class="card err">' + esc(LV.mine.error) + '</div>';
+  var p = S.data.profile, items = LV.mine.items || [];
+  var now = items.filter(function(r) { return r.qr; });
+  var html = '';
+  now.forEach(function(r) {
+    var q = qrcode(0, 'M'); q.addData(r.qr); q.make();
+    html += '<div class="card center"><h2>ใบผ่านออกนอกโรงเรียน</h2>' +
+      '<div class="qrbox">' + q.createSvgTag({ cellSize: 7, margin: 2, scalable: true }) + '</div>' +
+      '<div class="nm" style="font-size:18px;font-weight:700;margin-top:8px">' + esc((p.prefix || '') + p.name) + '</div>' +
+      '<div class="mut">' + esc(p.sport) + ' · ' + esc(p.regId) + '</div>' +
+      '<div style="margin-top:8px">' + lvPill(r) + '</div><div class="mut" style="margin-top:6px">' + esc(lvWhen(r)) + '</div>' +
+      '<p class="mut">แสดง QR นี้ให้ รปภ. สแกน <b>ตอนออก</b> และ <b>ตอนกลับเข้าโรงเรียน</b><br>ใช้ได้เฉพาะใบนี้ ห้ามส่งต่อให้ผู้อื่น</p></div>';
+  });
+  if (!now.length) html += '<div class="card center"><h2>ใบผ่านออก</h2><p class="mut">วันนี้ยังไม่มีใบอนุญาตที่ใช้ได้<br>ถ้าต้องการออกนอกโรงเรียน ให้ส่งใบขออนุญาตที่ผู้ปกครองและครูผู้ฝึกสอนเซ็นแล้ว ให้ครูอนุมัติในระบบ</p></div>';
+  var rest = items.filter(function(r) { return !r.qr; });
+  if (rest.length) {
+    html += '<div class="card"><h2>รายการทั้งหมด</h2>' + rest.map(function(r) {
+      var future = r.status === 'อนุมัติแล้ว' && r.leaveDate > LV.mine.today;
+      return '<div class="item"><div>' + (future ? '<span class="pill">อนุมัติล่วงหน้า</span>' : lvPill(r)) + '<span class="mut">' + esc(r.reason) + '</span></div>' +
+        '<div class="mut">' + esc(lvWhen(r)) + '</div>' + (future ? '<div class="mut">QR จะแสดงในวันที่ออก</div>' : '') +
+        (r.status === 'ยกเลิก' && r.cancelReason ? '<div class="mut">ยกเลิก: ' + esc(r.cancelReason) + '</div>' : '') + '</div>';
+    }).join('') + '</div>';
+  }
+  return html + '<button class="btn sec" onclick="LV.mine=null;renderStudent()">รีเฟรช</button>';
+}
+
+// ---------- ครู: อนุมัติ ----------
+function loadLeave() {
+  if (!hasMod('leaveApprove') && !hasMod('leaveAll')) {
+    app('<div class="card center"><p class="err">บัญชีนี้ไม่มีสิทธิ์อนุมัติการออกนอกโรงเรียน</p><p class="mut">หากควรมีสิทธิ์ กรุณาแจ้งผู้ดูแลระบบให้เปิดสิทธิ์ "อนุมัติออกนอกโรงเรียน"</p></div>' + logoutLink());
+    return;
+  }
+  loading();
+  api('leaveGetApprover', {}).then(function(d) { LV.data = d; renderLeave(); }).catch(function(e) { fail(e.message); });
+}
+
+function renderLeave() {
+  var tabs = '<div class="tabs">' + [['new', 'อนุมัติใหม่'], ['list', 'รายการ'], ['sum', 'สรุปรายวัน']].map(function(t) {
+    return '<button class="' + (LV.tab === t[0] ? 'on' : '') + '" onclick="LV.tab=\'' + t[0] + '\';LV.sel=null;LV.edit=null;renderLeave()">' + t[1] + '</button>';
+  }).join('') + '</div>';
+  if (LV.tab === 'list') return app(tabs + leaveListHtml() + logoutLink());
+  if (LV.tab === 'sum') { app(tabs + '<div class="card loading"><div class="spin"></div>กำลังโหลด...</div>'); return loadLeaveSummary(tabs); }
+  if (LV.sel) return app(tabs + leaveFormHtml());
+  var d = LV.data, sc = d.scope;
+  var scopeTxt = sc.all ? 'อนุมัติได้ทุกคน ทุกศูนย์' : 'อนุมัติได้เฉพาะ ' + (sc.sports.length ? 'กีฬา ' + sc.sports.join(', ') : '') + (sc.site ? ' ' + lvSite(sc.site) : '');
+  app(tabs + '<div class="card"><h2>เลือกนักเรียน</h2><p class="mut">' + esc(scopeTxt) + '</p>' +
+    '<input id="lvq" placeholder="ค้นหาชื่อ หรือรหัสนักเรียน" value="' + esc(LV.q) + '" oninput="LV.q=this.value;lvStuRows()">' +
+    '<div id="lvrows" style="margin-top:8px"></div></div>' + logoutLink());
+  lvStuRows();
+}
+
+function lvStuRows() {
+  var q = LV.q.replace(/\s+/g, '').toLowerCase();
+  var list = LV.data.students.filter(function(s) { return !q || (s.name + s.regId).replace(/\s+/g, '').toLowerCase().indexOf(q) !== -1; });
+  var more = list.length > 40;
+  $('lvrows').innerHTML = (q ? '' : '<p class="mut">พิมพ์ชื่อเพื่อค้นหา (ทั้งหมด ' + LV.data.students.length + ' คน)</p>') +
+    (q ? list.slice(0, 40).map(function(s) {
+      return '<div class="stu" onclick="lvPick(\'' + esc(s.key) + '\')">' + photoOrInitial(s.photo, s.name, 'ph') +
+        '<div class="i"><div><b>' + esc((s.prefix || '') + s.name) + '</b></div><div class="mut">' + esc([s.sport, s.grade, lvSite(s.site)].filter(Boolean).join(' · ')) + '</div></div></div>';
+    }).join('') + (more ? '<p class="mut">พิมพ์ให้เจาะจงขึ้น...</p>' : '') + (!list.length ? '<p class="mut">ไม่พบ</p>' : '') : '');
+}
+
+function lvPick(key) { LV.sel = key; LV.edit = null; renderLeave(); }
+
+function leaveFormHtml() {
+  var s = LV.data.students.filter(function(x) { return x.key === LV.sel; })[0] || {};
+  var e = LV.edit || {}, t = today();
+  var reasonSel = LV_REASONS.indexOf(e.reason) !== -1 ? e.reason : (e.reason ? 'อื่น ๆ' : 'กลับบ้าน');
+  return '<div class="card"><div class="prof">' + photoOrInitial(s.photo, s.name, 'ph') + '<div><div class="nm">' + esc((s.prefix || '') + (s.name || e.studentName || '')) + '</div>' +
+    '<div class="mut">' + esc([s.sport, s.grade, lvSite(s.site)].filter(Boolean).join(' · ')) + '</div></div></div>' +
+    '<label>วันที่ออก</label><input type="date" id="lvd" min="' + t + '" value="' + esc(e.leaveDate || t) + '">' +
+    '<label>เวลาออก <span class="h">(ถ้ามี)</span></label><input type="time" id="lvt" value="' + esc(e.leaveTime || '') + '">' +
+    '<label>วันที่กลับ <span class="h">(ค้างคืนให้เลือกวันที่กลับ)</span></label><input type="date" id="lvrd" min="' + t + '" value="' + esc(e.returnDate || e.leaveDate || t) + '">' +
+    '<label>เวลาที่ต้องกลับถึงโรงเรียน</label><input type="time" id="lvrt" value="' + esc(e.returnTime || '') + '">' +
+    '<label>เหตุผล</label><select id="lvr" onchange="$(\'lvro\').classList.toggle(\'hidden\',this.value!==\'อื่น ๆ\')">' +
+    LV_REASONS.map(function(r) { return '<option' + (r === reasonSel ? ' selected' : '') + '>' + r + '</option>'; }).join('') + '</select>' +
+    '<input id="lvro" class="' + (reasonSel === 'อื่น ๆ' ? '' : 'hidden') + '" style="margin-top:6px" placeholder="ระบุเหตุผล" value="' + esc(reasonSel === 'อื่น ๆ' ? e.reason || '' : '') + '">' +
+    '<label>ไปที่ <span class="h">(ถ้ามี)</span></label><input id="lvdst" value="' + esc(e.destination || '') + '">' +
+    '<label>ผู้มารับ <span class="h">(ชื่อ / ความสัมพันธ์ / เบอร์)</span></label><input id="lvpk" value="' + esc(e.pickupBy || '') + '">' +
+    '<label>หมายเหตุ</label><input id="lvn" value="' + esc(e.note || '') + '">' +
+    '<label style="display:flex;gap:10px;align-items:flex-start;font-weight:600;margin-top:14px;background:#fdf3e1;padding:10px;border-radius:10px">' +
+    '<input type="checkbox" id="lvpc" style="width:22px;height:22px;flex:none;margin:0"> ตรวจใบขออนุญาต (กระดาษ) แล้ว มีลายเซ็นผู้ปกครองและครูผู้ฝึกสอนครบ</label>' +
+    '<div id="lverr" class="err"></div>' +
+    '<button class="btn" id="lvbtn" onclick="lvSave()">' + (LV.edit ? 'บันทึกการแก้ไข' : 'อนุมัติ') + '</button>' +
+    '<button class="btn sec" onclick="LV.sel=null;LV.edit=null;renderLeave()">ย้อนกลับ</button></div>';
+}
+
+function lvSave() {
+  var reason = $('lvr').value === 'อื่น ๆ' ? $('lvro').value.trim() : $('lvr').value;
+  var p = { id: LV.edit ? LV.edit.id : '', studentKey: LV.sel, leaveDate: $('lvd').value, leaveTime: $('lvt').value, returnDate: $('lvrd').value,
+            returnTime: $('lvrt').value, reason: reason, destination: $('lvdst').value, pickupBy: $('lvpk').value, note: $('lvn').value, paperChecked: $('lvpc').checked };
+  if (!p.paperChecked) { $('lverr').textContent = 'กรุณาตรวจใบขออนุญาตแล้วติ๊กยืนยัน'; return; }
+  if (!reason) { $('lverr').textContent = 'กรุณาระบุเหตุผล'; return; }
+  $('lvbtn').disabled = true; $('lverr').textContent = '';
+  api('leaveSave', p).then(function() {
+    toast(LV.edit ? 'บันทึกแล้ว' : 'อนุมัติแล้ว นักเรียนเปิด QR ใน LINE ได้เลย');
+    LV.sel = null; LV.edit = null; LV.q = ''; LV.tab = 'list'; loadLeave();
+  }).catch(function(e) { $('lvbtn').disabled = false; $('lverr').textContent = e.message; });
+}
+
+function leaveListHtml() {
+  var recs = LV.data.records;
+  if (!recs.length) return '<div class="card mut center">ยังไม่มีรายการใน 14 วันที่ผ่านมา</div>';
+  var byDate = {};
+  recs.forEach(function(r) { (byDate[r.leaveDate] = byDate[r.leaveDate] || []).push(r); });
+  return Object.keys(byDate).sort().reverse().map(function(dt) {
+    return '<div class="card"><h2>' + thDate(dt) + (dt === LV.data.today ? ' (วันนี้)' : '') + ' · ' + byDate[dt].filter(function(r) { return r.status !== 'ยกเลิก'; }).length + ' คน</h2>' +
+      byDate[dt].map(function(r) {
+        return '<div class="item"><div>' + lvPill(r) + '<b>' + esc(r.studentName) + '</b></div>' +
+          '<div class="mut">' + esc([r.sport, r.grade, lvSite(r.site)].filter(Boolean).join(' · ')) + '</div>' +
+          '<div class="mut">' + esc(r.reason) + ' · ' + esc(lvWhen(r)) + '</div>' +
+          (r.pickupBy ? '<div class="mut">ผู้รับ: ' + esc(r.pickupBy) + '</div>' : '') +
+          '<div class="mut">อนุมัติโดย ' + esc(r.approvedBy) + '</div>' +
+          (r.status === 'ยกเลิก' && r.cancelReason ? '<div class="mut">ยกเลิก: ' + esc(r.cancelReason) + '</div>' : '') +
+          (r.status === 'อนุมัติแล้ว' ? '<div style="margin-top:6px;display:flex;gap:6px"><button class="btn sm sec" onclick="lvEdit(\'' + esc(r.id) + '\')">แก้ไข</button>' +
+            '<button class="btn sm red" onclick="lvCancel(\'' + esc(r.id) + '\')">ยกเลิก</button></div>' : '') + '</div>';
+      }).join('') + '</div>';
+  }).join('');
+}
+
+function lvEdit(id) {
+  var r = LV.data.records.filter(function(x) { return x.id === id; })[0];
+  if (!r) return;
+  LV.tab = 'new'; LV.sel = r.studentKey; LV.edit = r; renderLeave();
+}
+
+function lvCancel(id) {
+  var reason = window.prompt('เหตุผลที่ยกเลิกใบอนุญาตนี้');
+  if (!reason) return;
+  loading('กำลังยกเลิก...');
+  api('leaveCancel', { id: id, reason: reason }).then(function() { toast('ยกเลิกแล้ว'); loadLeave(); }).catch(function(e) { fail(e.message); });
+}
+
+function loadLeaveSummary(tabs) {
+  api('leaveSummary', { days: 14 }).then(function(list) {
+    var rows = list.map(function(d) {
+      var c = d.total;
+      return '<tr><td>' + thDate(d.date) + '</td><td>' + c.approved + '</td><td>' + c.left + '</td><td>' + c.returned + '</td><td' + (c.stillOut ? ' style="color:var(--red);font-weight:700"' : '') + '>' + c.stillOut + '</td></tr>';
+    }).join('');
+    app(tabs + '<div class="card"><h2>สรุปรายวัน (14 วันล่าสุด)</h2><table class="lvt"><tr><th>วันที่</th><th>อนุมัติ</th><th>ออก</th><th>กลับ</th><th>ยังไม่กลับ</th></tr>' + rows + '</table>' +
+      '<p class="mut">ข้อมูลเต็มอยู่ในชีต LeaveRequests และ LeaveDaily</p></div>' + logoutLink());
+  }).catch(function(e) { fail(e.message); });
+}
+
+// ---------- รปภ. ----------
+function loadGuard() {
+  if (!hasMod('leaveGuard') && !hasMod('leaveAll')) {
+    app('<div class="card center"><p class="err">บัญชีนี้ไม่มีสิทธิ์ใช้งานหน้า รปภ.</p><p class="mut">กรุณาแจ้งผู้ดูแลระบบให้เปิดสิทธิ์ "รปภ. สแกน QR"</p></div>' + logoutLink());
+    return;
+  }
+  try { LV.site = localStorage.getItem('guard_site') || ''; } catch (e) {}
+  LV.gtab = 'scan'; LV.scan = null;
+  refreshGuard(renderGuard);
+}
+
+function refreshGuard(after) {
+  return api('leaveGuardList', {}).then(function(d) { LV.guard = d; if (after) after(); }).catch(function(e) { fail(e.message); });
+}
+
+function renderGuard() {
+  var g = LV.guard;
+  var tabs = '<div class="tabs">' + [['scan', 'สแกน QR'], ['list', 'รายชื่อวันนี้']].map(function(t) {
+    return '<button class="' + (LV.gtab === t[0] ? 'on' : '') + '" onclick="LV.gtab=\'' + t[0] + '\';LV.scan=null;renderGuard()">' + t[1] + '</button>';
+  }).join('') + '</div>';
+  var c = LV.site && g.summary.bySite[LV.site] ? g.summary.bySite[LV.site] : (LV.site ? {} : g.summary.total);
+  var head = '<div class="card"><h2>วันนี้ ' + thDate(g.today) + (LV.site ? ' · ' + lvSite(LV.site) : ' · ทุกศูนย์') + '</h2>' + lvCounts(c) + '</div>';
+  if (LV.gtab === 'list') return app(tabs + head + guardListHtml() + logoutLink());
+  var body = '';
+  if (LV.scan) body = scanResultHtml(LV.scan);
+  else body = '<div class="card center"><button class="btn big" onclick="doScan()">📷 สแกน QR ใบผ่านออก</button>' +
+    '<p class="mut">สแกนครั้งแรก = ออก · ครั้งที่สอง = กลับเข้า<br>นักเรียนไม่มีโทรศัพท์ ใช้แท็บ "รายชื่อวันนี้"</p></div>';
+  app(tabs + body + head + logoutLink());
+}
+
+function doScan() {
+  if (!liff.isApiAvailable || !liff.isApiAvailable('scanCodeV2')) {
+    toast('เครื่องนี้สแกนผ่าน LINE ไม่ได้ ให้ใช้แท็บ "รายชื่อวันนี้" แทน'); return;
+  }
+  liff.scanCodeV2().then(function(r) {
+    if (!r || !r.value) return;
+    loading('กำลังตรวจสอบ...');
+    return api('leaveScanCheck', { code: r.value }).then(function(j) { j.code = r.value; LV.scan = j; renderGuard(); });
+  }).catch(function(e) { fail('สแกนไม่สำเร็จ: ' + e.message); });
+}
+
+function scanResultHtml(j) {
+  var r = j.record, cls = j.level === 'ok' ? 'ok' : (j.level === 'warn' ? 'warn' : 'bad');
+  var html = '<div class="card scan ' + cls + '"><div class="msg">' + (j.level === 'error' ? '⛔ ' : (j.level === 'warn' ? '⚠️ ' : '✅ ')) + esc(j.message) + '</div>';
+  if (r) {
+    html += '<div class="center">' + photoOrInitial(r.photo, r.studentName, 'bigph') + '</div>' +
+      '<div class="center" style="font-size:20px;font-weight:700">' + esc(r.studentName) + '</div>' +
+      '<div class="center mut">' + esc([r.sport, r.grade, lvSite(r.site)].filter(Boolean).join(' · ')) + '</div>' +
+      '<dl class="kv"><dt>เหตุผล</dt><dd>' + esc(r.reason) + '</dd><dt>เวลา</dt><dd>' + esc(lvWhen(r)) + '</dd>' +
+      (r.pickupBy ? '<dt>ผู้มารับ</dt><dd>' + esc(r.pickupBy) + '</dd>' : '') + '<dt>อนุมัติโดย</dt><dd>' + esc(r.approvedBy) + '</dd>' +
+      (r.outAt ? '<dt>ออกเมื่อ</dt><dd>' + esc(r.outAt.slice(0, 16)) + '</dd>' : '') + '</dl>';
+    if (j.next) {
+      html += '<p class="mut center" style="margin-top:12px">ตรวจหน้านักเรียนให้ตรงกับรูปก่อนกดยืนยัน</p>' +
+        '<button class="btn big" id="mkbtn" onclick="doMark(\'' + esc(r.id) + '\',\'' + j.next + '\',\'QR\')">' + (j.next === 'out' ? 'ยืนยัน ออกจากโรงเรียน' : 'ยืนยัน กลับเข้าโรงเรียน') + '</button>';
+    }
+  }
+  return html + '<button class="btn sec" onclick="LV.scan=null;renderGuard()">' + (j.next ? 'ยกเลิก' : 'ตกลง') + '</button>' +
+    '<button class="btn sec" onclick="doScan()">สแกนคนต่อไป</button></div>';
+}
+
+function doMark(id, dir, method) {
+  if (method !== 'QR' && !window.confirm((dir === 'out' ? 'บันทึกออก' : 'บันทึกกลับเข้า') + ' (ตรวจบัตรนักเรียนแล้ว)?')) return;
+  var b = $('mkbtn'); if (b) b.disabled = true;
+  api('leaveMark', { id: id, dir: dir, method: method, code: method === 'QR' && LV.scan ? LV.scan.code : '' }).then(function(r) {
+    toast((dir === 'out' ? 'บันทึกออกแล้ว ' : 'บันทึกกลับแล้ว ') + r.studentName);
+    LV.scan = null; refreshGuard(renderGuard);
+  }).catch(function(e) { toast(e.message); if (b) b.disabled = false; });
+}
+
+function guardListHtml() {
+  var q = LV.gq.replace(/\s+/g, '').toLowerCase();
+  var siteSel = '<div class="seg">' + [['', 'ทุกศูนย์'], ['1', 'แห่ง 1'], ['2', 'แห่ง 2'], ['3', 'แห่ง 3']].map(function(s) {
+    return '<button class="' + (LV.site === s[0] ? 'on' : '') + '" onclick="lvSetSite(\'' + s[0] + '\')">' + s[1] + '</button>';
+  }).join('') + '</div>';
+  var list = LV.guard.records.filter(function(r) {
+    if (LV.site && r.site !== LV.site) return false;
+    return !q || (r.studentName + r.regId).replace(/\s+/g, '').toLowerCase().indexOf(q) !== -1;
+  });
+  return '<div class="card">' + siteSel + '<input style="margin-top:8px" placeholder="ค้นหาชื่อ หรือรหัสนักเรียน" value="' + esc(LV.gq) + '" oninput="LV.gq=this.value;lvGuardFilter()" id="gq">' +
+    '<div id="glist" style="margin-top:6px">' + guardRows(list) + '</div></div>';
+}
+
+function lvGuardFilter() {
+  var q = LV.gq.replace(/\s+/g, '').toLowerCase();
+  $('glist').innerHTML = guardRows(LV.guard.records.filter(function(r) {
+    if (LV.site && r.site !== LV.site) return false;
+    return !q || (r.studentName + r.regId).replace(/\s+/g, '').toLowerCase().indexOf(q) !== -1;
+  }));
+}
+
+function lvSetSite(s) { LV.site = s; try { localStorage.setItem('guard_site', s); } catch (e) {} renderGuard(); }
+
+function guardRows(list) {
+  if (!list.length) return '<p class="mut">ไม่มีรายชื่อ</p>';
+  var today = LV.guard.today;
+  return list.map(function(r) {
+    var btn = '';
+    if (r.status === 'อนุมัติแล้ว' && r.leaveDate === today) btn = '<button class="btn sm" onclick="doMark(\'' + esc(r.id) + '\',\'out\',\'รายชื่อ\')">ออก</button>';
+    else if (r.status === 'ออกแล้ว') btn = '<button class="btn sm" style="background:var(--amber)" onclick="doMark(\'' + esc(r.id) + '\',\'in\',\'รายชื่อ\')">กลับเข้า</button>';
+    return '<div class="stu">' + photoOrInitial(r.photo, r.studentName, 'ph') +
+      '<div class="i"><div><b>' + esc(r.studentName) + '</b></div><div class="mut">' + esc([r.sport, lvSite(r.site)].join(' · ')) + '</div>' +
+      '<div>' + lvPill(r) + '<span class="mut">' + esc(r.returnTime ? 'กลับ ' + (r.returnDate !== r.leaveDate ? thDate(r.returnDate) + ' ' : '') + r.returnTime : '') + '</span></div></div>' + btn + '</div>';
+  }).join('');
+}
+</script>
+</body>
+</html>
