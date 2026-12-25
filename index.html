@@ -1007,6 +1007,23 @@
     .dc-th:last-child { border-bottom: 0; }
     .dc-rep-bar { display: flex; align-items: center; gap: 8px; font-size: 14px; margin-bottom: 6px; }
     .dc-rep-bar .lb { flex: 0 0 46%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .dc-rep-bar .tr { flex: 1; height: 10px; background: #eef0ef; border-radius: 99px; overflow: hidden; } .dc-rep-bar .tr div { height: 100%; background: #b3363a; } .dc-rep-bar .n { width: 40px; text-align: right; font-weight: 600; }
+    /* ---------- หน้าแรก: 6 ข่าวล่าสุด ---------- */
+    #public-news { scroll-margin-top: 80px; }
+    .news-years { display: flex; flex-wrap: wrap; gap: 8px; }
+    .news-pager > div { border-top: 0 !important; }
+    @media (max-width: 767px) {
+      .hn-card { padding-left: 6px; padding-right: 6px; } .hn-card .news-card-hover > img { height: 110px !important; }
+      .hn-card .card-body { padding: 10px; } .hn-card h5 { font-size: 14.5px !important; -webkit-line-clamp: 3; } .hn-card p { display: none; }
+    }
+    /* ---------- การแข่งขันกีฬา ---------- */
+    .cp-gold { background: #fbeab0; color: #6b4a00; } .cp-silver { background: #e4e8ec; color: #39434d; } .cp-bronze { background: #f3dcc8; color: #74400f; }
+    .cp-entry { border: 1px solid #e3e8e5; border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+    .cp-pick { position: relative; }
+    .cp-pop { position: absolute; left: 0; right: 0; top: 100%; z-index: 40; max-height: 320px; overflow: auto; background: #fff; border: 1px solid #cfd6d2; border-radius: 0 0 10px 10px; box-shadow: 0 8px 20px rgba(0,0,0,.12); }
+    .cp-pop button { display: block; width: 100%; text-align: left; border: 0; border-bottom: 1px solid #eef1ef; background: transparent; color: inherit; padding: 8px 12px; }
+    .cp-pop button:hover:not(:disabled), .cp-pop button:focus-visible { background: #f0f6f2; } .cp-pop button:disabled { opacity: .55; }
+    .cp-pop button span { display: block; font-size: 13px; color: #5c6660; }
+    [data-theme="dark"] .cp-pop { background: #1f2421; border-color: #2b322e; } [data-theme="dark"] .cp-entry { border-color: #2b322e; }
   </style>
 </head>
 
@@ -1287,6 +1304,7 @@
         <a href="#" id="nav-stumanage" class="hidden" onclick="loadStudentManager()"><i class="fas fa-user-pen fa-fw me-2"></i>จัดการข้อมูลนักเรียน</a>
         <a href="#" data-mod="applications" onclick="loadAdminApplicationDashboard()"><i class="fas fa-file-signature fa-fw me-2"></i>ข้อมูลผู้สมัครเรียนใหม่</a>
         <a href="#" id="nav-discipline" class="hidden" onclick="loadDiscipline()"><i class="fas fa-scale-balanced fa-fw me-2"></i>ฝ่ายปกครอง</a>
+        <a href="#" id="nav-competition" class="hidden" onclick="loadCompetition()"><i class="fas fa-medal fa-fw me-2"></i>การแข่งขันกีฬา</a>
         <span class="sb-grp">ฝ่ายสนับสนุน</span>
         <a href="#" data-mod="injury" onclick="loadAdminInjuryDashboard()"><i class="fas fa-heart-pulse fa-fw me-2"></i>ฝ่ายกายภาพบำบัด</a>
         <a href="#" data-mod="sportsScience" onclick="loadSportsScience()"><i class="fas fa-dumbbell fa-fw me-2"></i>ฝ่ายวิทยาศาสตร์การกีฬา</a>
@@ -1483,6 +1501,7 @@
       if (targetSection) { targetSection.classList.remove('hidden'); }
 
       // เมื่อกดไปที่หน้า staff ให้สั่งโหลดข้อมูลทันที
+      if (section === 'news') { newsAll.year = ''; newsAll.page = 1; renderNewsAll(); }
       if (section === 'staff') { 
         loadPublicStaff(); 
       }
@@ -1511,15 +1530,70 @@
       }
       if (pubLoading || (appState.publicData && Date.now() - pubLoadedAt < 120000)) return;
       pubLoading = true;
-      callApi('getPublicHomeData', {}, function(data) {
-        pubLoading = false; pubLoadedAt = Date.now();
+      callApi('getPublicHomeData', { home: true }, function(data) {
+        pubLoading = false; pubLoadedAt = Date.now(); newsAll.cache = {};
         var str = JSON.stringify(data || {});
-        if (appState.publicData && JSON.stringify(appState.publicData) === str) return;
+        if (appState.publicData && JSON.stringify(appState.publicData) === str) { renderNewsAll(); return; }
         appState.publicData = data; renderPublic();
         try { localStorage.setItem(PUB_KEY, str); } catch (e) {}
       }, !!appState.publicData);
     }
     function fallbackImg(src) { return src ? src : NO_BANNER; }
+
+    function livePosts(list) {
+      return asArray(list).filter(isPostLive).sort(function(a, b) { return ((postDateOf(b) || 0) - (postDateOf(a) || 0)) || String(b.id).localeCompare(String(a.id)); });
+    }
+    function postCard(p, module, cls) {
+      var E = escapeHtml;
+      return '<div class="' + cls + '"><a href="#" class="card h-100 border-0 news-card-hover text-decoration-none" onclick="openPostDetail(\'' + module + '\', \'' + E(p.id) + '\'); return false;">' +
+          '<img src="' + E(fallbackImg(safeUrl(p.coverImage))) + '" alt="" loading="lazy" style="height:200px; object-fit:cover; border-radius: 6px 6px 0 0;">' +
+          '<div class="card-body d-flex flex-column">' +
+             '<small class="text-muted mb-2">' + thaiShortDate(postDateOf(p)) + '</small>' +
+             '<h5 class="fw-bold text-dark" style="line-height: 1.45; font-size: 17px;">' + E(p.title || '') + '</h5>' +
+             (p.summary ? '<p class="text-muted mb-0" style="font-size: 0.92rem;">' + E(p.summary) + '</p>' : '') +
+          '</div></a></div>';
+    }
+
+    // ---------- หน้ารวมข่าว: แยกตามปี พ.ศ. โหลดทีละหน้า ----------
+    //   ระบบหลังบ้านรุ่นใหม่ส่ง newsTotal มาด้วย -> ขอทีละปี/ทีละหน้าผ่าน getPublicNews
+    //   ถ้าไม่มี newsTotal (หลังบ้านรุ่นเดิม) -> ข่าวมาครบแล้ว แยกปีและแบ่งหน้าในเครื่อง
+    var NEWS_PAGE_SIZE = 20;
+    var newsAll = { year: '', page: 1, cache: {}, req: 0 };   // year ว่าง = ปีล่าสุดที่มีข่าว
+    function newsSectionOpen() { var s = el('public-news'); return !!s && !s.classList.contains('hidden'); }
+    function newsYearOf(p) { var d = postDateOf(p); return d ? String(d.getFullYear() + 543) : '0'; }
+    function renderNewsAll() {
+      var d = appState.publicData, box = el('public-news-all'); if (!box) return;
+      if (!d) { box.innerHTML = '<p class="text-center text-muted">กำลังโหลดข่าว...</p>'; return; }
+      var local = livePosts(d.news), size = NEWS_PAGE_SIZE;
+      if (d.newsTotal === undefined || d.newsTotal <= local.length) {
+        var ys = {}; local.forEach(function(n) { ys[newsYearOf(n)] = 1; });
+        var years = Object.keys(ys).sort().reverse(), year = years.indexOf(newsAll.year) !== -1 ? newsAll.year : (years[0] || '');
+        var list = local.filter(function(n) { return newsYearOf(n) === year; });
+        var pages = Math.max(1, Math.ceil(list.length / size)), page = Math.min(newsAll.page, pages);
+        return paintNewsAll({ items: list.slice((page - 1) * size, page * size), years: years, year: year, page: page, pages: pages });
+      }
+      var hit = newsAll.cache[newsAll.year + '|' + newsAll.page];
+      if (hit) return paintNewsAll(hit);
+      var first = !newsAll.year && newsAll.page === 1;
+      if (first) paintNewsAll({ items: local.filter(function(n) { return newsYearOf(n) === newsYearOf(local[0]); }), years: [], page: 1, pages: 1 });   // แสดงข่าวล่าสุดที่มีอยู่แล้วไปก่อน
+      if (!newsSectionOpen() || !pubLoadedAt) return;      // ยังไม่ได้เปิดหน้านี้ ไม่ต้องโหลด
+      var req = ++newsAll.req;
+      callApi('getPublicNews', { year: newsAll.year, page: newsAll.page }, function(r) {
+        newsAll.cache[r.year + '|' + r.page] = r;
+        if (first) newsAll.cache['|1'] = r;
+        if (req === newsAll.req) paintNewsAll(r);
+      }, first);
+    }
+    function paintNewsAll(r) {
+      newsAll.shownYear = r.year || ''; newsAll.page = r.page;
+      var tabs = r.years.length ? '<div class="col-12 mb-3"><div class="news-years" role="group" aria-label="เลือกปีของข่าว">' + r.years.map(function(y) {
+        return '<button type="button" class="btn btn-sm ' + (y === r.year ? 'btn-success' : 'btn-outline-success') + '"' + (y === r.year ? ' aria-pressed="true"' : '') + ' onclick="setNewsYear(\'' + escapeHtml(y) + '\')">' + (y === '0' ? 'ไม่ระบุปี' : 'ปี ' + escapeHtml(y)) + '</button>';
+      }).join('') + '</div></div>' : '';
+      el('public-news-all').innerHTML = r.items.length ? tabs + r.items.map(function(n) { return postCard(n, 'News', 'col-md-4 mb-4'); }).join('') + (r.pages > 1 ? '<div class="col-12 news-pager">' + pagerHtml(r.page, r.pages, 'setNewsPage') + '</div>' : '')
+        : '<p class="text-center text-muted">ยังไม่มีข้อมูลข่าวในขณะนี้</p>';
+    }
+    function setNewsYear(y) { newsAll.year = y; newsAll.page = 1; renderNewsAll(); }
+    function setNewsPage(p) { newsAll.year = newsAll.shownYear; newsAll.page = p; renderNewsAll(); el('public-news').scrollIntoView({ block: 'start' }); }
 
     function renderPublic() {
       var d = appState.publicData;
@@ -1557,38 +1631,13 @@
       el('carousel-inner-container').innerHTML = innerHtml;
 
       // ข่าว/ผลงาน: แสดงเฉพาะที่ถึงเวลาเผยแพร่แล้ว เรียงใหม่สุดก่อน
-      var byDateDesc = function(a, b) { return ((postDateOf(b) || 0) - (postDateOf(a) || 0)) || String(b.id).localeCompare(String(a.id)); };
-      var newsList = asArray(d.news).filter(isPostLive).sort(byDateDesc);
-      var achList = asArray(d.achievements).filter(isPostLive).sort(byDateDesc);
-      var E = escapeHtml, cov = function(p) { return E(fallbackImg(safeUrl(p.coverImage))); };
+      var newsList = livePosts(d.news), achList = livePosts(d.achievements);
+      var buildCard = function(p, module) { return postCard(p, module, 'col-md-4 mb-4'); };
 
-      var buildCard = function(p, module) {
-         return '<div class="col-md-4 mb-4"><a href="#" class="card h-100 border-0 news-card-hover text-decoration-none" onclick="openPostDetail(\'' + module + '\', \'' + p.id + '\'); return false;">' +
-             '<img src="' + cov(p) + '" alt="" loading="lazy" style="height:200px; object-fit:cover; border-radius: 6px 6px 0 0;">' +
-             '<div class="card-body d-flex flex-column">' +
-                '<small class="text-muted mb-2">' + thaiShortDate(postDateOf(p)) + '</small>' +
-                '<h5 class="fw-bold text-dark" style="line-height: 1.45; font-size: 17px;">' + E(p.title || '') + '</h5>' +
-                (p.summary ? '<p class="text-muted mb-0" style="font-size: 0.92rem;">' + E(p.summary) + '</p>' : '') +
-             '</div></a></div>';
-      };
-
-      // หน้าแรก: ข่าวเด่น 1 ข่าว (ภาพใหญ่) + รายการข่าวถัดไปแบบบรรทัด
-      var homeNewsHtml = '';
-      if (newsList.length) {
-        var f = newsList[0];
-        homeNewsHtml += '<div class="col-lg-7 mb-3"><a href="#" class="pn-feat" onclick="openPostDetail(\'News\', \'' + f.id + '\'); return false;">' +
-          '<img src="' + cov(f) + '" decoding="async" alt="">' +
-          '<span class="pn-date">' + thaiShortDate(postDateOf(f)) + '</span>' +
-          '<span class="pn-title">' + E(f.title || '') + '</span>' +
-          (f.summary ? '<span class="pn-sum">' + E(f.summary) + '</span>' : '') + '</a></div>';
-        homeNewsHtml += '<div class="col-lg-5 mb-3"><div class="pn-list">' + newsList.slice(1, 6).map(function(n) {
-          return '<a href="#" class="pn-item" onclick="openPostDetail(\'News\', \'' + n.id + '\'); return false;">' +
-            '<img src="' + cov(n) + '" alt="" loading="lazy">' +
-            '<span><span class="pn-date">' + thaiShortDate(postDateOf(n)) + '</span><span class="pn-t">' + E(n.title || '') + '</span></span></a>';
-        }).join('') + '</div></div>';
-      }
+      // หน้าแรก: 6 ข่าวล่าสุด แถวละ 3 (มือถือแถวละ 2)
+      var homeNewsHtml = newsList.slice(0, 6).map(function(n) { return postCard(n, 'News', 'col-6 col-md-4 mb-3 mb-md-4 hn-card'); }).join('');
       el('public-news-list').innerHTML = homeNewsHtml || '<p class="text-center text-muted">ยังไม่มีข้อมูลข่าวในขณะนี้</p>';
-      el('public-news-all').innerHTML = newsList.map(function(n) { return buildCard(n, 'News'); }).join('') || '<p class="text-center text-muted">ยังไม่มีข้อมูลข่าวในขณะนี้</p>';
+      renderNewsAll();
 
       var achHome = achList.slice(0, 3).map(function(a) { return buildCard(a, 'Achievements'); }).join('');
       var achAll = achList.map(function(a) { return buildCard(a, 'Achievements'); }).join('');
@@ -1838,6 +1887,7 @@
       el('nav-users').classList.toggle('hidden', me.role !== 'admin');
       el('nav-stumanage').classList.toggle('hidden', !me.canManageStudents);
       el('nav-discipline').classList.toggle('hidden', !canDiscipline());
+      el('nav-competition').classList.toggle('hidden', !canCompetition());
       el('nav-forms').classList.remove('hidden'); // แบบฟอร์มโรงเรียน: ทุกคนที่ล็อกอินดาวน์โหลดได้
       // ซ่อนหัวข้อกลุ่มเมนู ถ้าไม่มีเมนูในกลุ่มนั้นที่ผู้ใช้มีสิทธิ์
       document.querySelectorAll('.sidebar .sb-grp').forEach(function(g) {
@@ -1862,7 +1912,7 @@
       if (cached) setSidebarLogo(cached);
       if (appState.publicData && appState.publicData.settings && appState.publicData.settings['Logo']) return setSidebarLogo(appState.publicData.settings['Logo']);
       if (cached) return;
-      callApi('getPublicHomeData', {}, function(d) {
+      callApi('getPublicHomeData', { home: true }, function(d) {
         var u = d && d.settings && d.settings['Logo'];
         if (u) { setStorage('school_logo', u); setSidebarLogo(u); }
       }, true);
@@ -2313,6 +2363,278 @@
       document.body.appendChild(link); link.click(); setTimeout(function() { URL.revokeObjectURL(link.href); link.remove(); }, 500);
     }
 
+    // ======================= การแข่งขันกีฬา (ประวัติการแข่งขัน/ผลงานนักเรียน) =======================
+    //   API: getCompetitionData / saveCompetition / deleteCompetition (โค้ดเซิร์ฟเวอร์อยู่ใน Competition.gs)
+    //   ข้อมูลอยู่ในแท็บ "การแข่งขันกีฬา" ของไฟล์ทะเบียนนักเรียน : 1 แถว = 1 คน ต่อ 1 รายการ
+    var COMP_FIELDS = [['regId', 'เลขทะเบียนนักเรียน'], ['name', 'ชื่อ-นามสกุล'], ['sport', 'กีฬา'], ['under', 'แข่งในนาม'], ['event', 'ชื่อรายการ'], ['age', 'รุ่นอายุ'], ['cls', 'รุ่นน้ำหนัก/ประเภท'], ['year', 'ปี (พ.ศ.)'], ['medal', 'ผลการแข่งขัน'], ['detail', 'รายละเอียดผล'], ['ref', 'แหล่งอ้างอิง']];
+    var comp = { data: null, map: {}, tab: 'list', q: '', under: 'all', medal: 'all', year: 'all', sport: 'all', page: 1, size: 50, form: null, student: '' };
+    function canCompetition() { return can('competition') || can('competitionAll'); }
+    function compMedalClass(m) { return m === 'เหรียญทอง' ? 'cp-gold' : m === 'เหรียญเงิน' ? 'cp-silver' : m === 'เหรียญทองแดง' ? 'cp-bronze' : 'as-gray'; }
+    function compMedalHtml(m) { return m ? '<span class="as-st ' + compMedalClass(m) + '">' + escapeHtml(m) + '</span>' : '<span class="text-muted">-</span>'; }
+    function compUnderHtml(u) { return u ? '<span class="as-st ' + (u === 'ทีมชาติ' ? 'as-bad' : 'as-info') + '">' + escapeHtml(u) + '</span>' : '<span class="text-muted">-</span>'; }
+    function compName(regId, fallback) { var s = comp.map[regId]; return s ? ((s.prefix || '') + s.name) : (fallback || regId); }
+    function compThSort(a, b) { return String(a).localeCompare(String(b), 'th'); }
+    function compOpts(list, cur, blank) {
+      var arr = list.slice(); if (cur && arr.indexOf(cur) === -1) arr.unshift(cur);
+      return (blank !== undefined ? '<option value="">' + blank + '</option>' : '') + arr.map(function(x) { return '<option value="' + escapeHtml(x) + '"' + (x === cur ? ' selected' : '') + '>' + escapeHtml(x) + '</option>'; }).join('');
+    }
+
+    function loadCompetition(after) {
+      el('admin-title').innerText = 'การแข่งขันกีฬา';
+      if (!after) el('admin-workspace').innerHTML = '<p class="text-center text-muted mt-5 py-5">กำลังโหลดข้อมูลการแข่งขัน...</p>';
+      callApi('getCompetitionData', {}, function(data) {
+        comp.data = data || {}; comp.map = {};
+        (comp.data.students || []).forEach(function(s) { if (s.regId) comp.map[s.regId] = s; });
+        (comp.data.records || []).forEach(function(r, i) { r._i = i; });
+        if (after) after(); else renderCompetition();
+      });
+    }
+
+    function compFiltered() {
+      var q = comp.q.toLowerCase().trim();
+      return (comp.data.records || []).filter(function(r) {
+        if (comp.under !== 'all' && r.under !== comp.under) return false;
+        if (comp.medal === 'any' && !r.medal) return false;
+        if (comp.medal !== 'all' && comp.medal !== 'any' && r.medal !== comp.medal) return false;
+        if (comp.year !== 'all' && r.year !== comp.year) return false;
+        if (comp.sport !== 'all' && r.sport !== comp.sport) return false;
+        return !q || [r.name, compName(r.regId, ''), r.regId, r.event, r.cls, r.detail].join(' ').toLowerCase().indexOf(q) !== -1;
+      }).sort(function(a, b) { return String(b.year).localeCompare(String(a.year)) || compThSort(a.event, b.event) || compThSort(a.name, b.name); });
+    }
+    function compDistinct(k) { var o = {}; (comp.data.records || []).forEach(function(r) { if (r[k]) o[r[k]] = 1; }); return Object.keys(o).sort(compThSort); }
+
+    function renderCompetition() {
+      var d = comp.data, recs = d.records || [], sc = d.scope || {};
+      el('admin-title').innerText = 'การแข่งขันกีฬา';
+      var people = {}, nat = {}; recs.forEach(function(r) { people[r.regId || r.name] = 1; if (r.under === 'ทีมชาติ') nat[r.regId || r.name] = 1; });
+      var nMedal = function(m) { return recs.filter(function(r) { return r.medal === m; }).length; };
+      var sel = function(k, all, list, extra) { return '<select class="form-select form-select-sm w-auto" aria-label="' + all + '" onchange="comp.' + k + '=this.value; comp.page=1; renderCompTable();"><option value="all">' + all + '</option>' + (extra || '') + compOpts(list, comp[k] === 'all' || comp[k] === 'any' ? '' : comp[k]) + '</select>'; };
+      var tab = function(v, label) { return '<button type="button" class="' + (comp.tab === v ? 'on' : '') + '" onclick="comp.tab=\'' + v + '\'; comp.page=1; renderCompetition();">' + label + '</button>'; };
+      el('admin-workspace').innerHTML = '<div class="sd-page sch-theme">' +
+        '<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">' +
+          '<div class="small text-muted"><i class="fas fa-shield-halved me-1"></i>' + (sc.all ? 'ดูและบันทึกได้ทุกคน' : 'เฉพาะ ' + escapeHtml((sc.sports || []).join(', ')) + ' · ' + escapeHtml(discLoc(sc.site))) + '</div>' +
+          '<button type="button" class="btn btn-primary btn-sm fw-bold" onclick="showCompForm()">+ บันทึกการแข่งขัน</button></div>' +
+        '<div class="sd-tiles sd-tiles-row mb-3" style="grid-template-columns: repeat(4, minmax(0, 1fr));">' +
+          '<div class="sd-tile"><div class="lbl">นักเรียนที่มีผลงาน</div><div class="num">' + Object.keys(people).length + '<small>คน</small></div></div>' +
+          '<div class="sd-tile"><div class="lbl">ติดทีมชาติ</div><div class="num">' + Object.keys(nat).length + '<small>คน</small></div></div>' +
+          '<div class="sd-tile"><div class="lbl">เหรียญทอง</div><div class="num">' + nMedal('เหรียญทอง') + '</div></div>' +
+          '<div class="sd-tile"><div class="lbl">เงิน / ทองแดง</div><div class="num">' + nMedal('เหรียญเงิน') + ' / ' + nMedal('เหรียญทองแดง') + '</div></div>' +
+        '</div>' +
+        '<div class="stf-seg mb-3">' + tab('list', 'ทุกรายการ') + tab('people', 'รายคน') + '</div>' +
+        '<div class="d-flex flex-wrap gap-2 mb-3 align-items-center">' +
+          '<input type="search" class="form-control form-control-sm" style="max-width:260px" placeholder="ค้นหาชื่อ เลขทะเบียน รายการ" aria-label="ค้นหา" value="' + escapeHtml(comp.q) + '" oninput="comp.q=this.value; comp.page=1; renderCompTable();">' +
+          sel('under', 'แข่งในนามทั้งหมด', compDistinct('under')) +
+          sel('medal', 'ผลทั้งหมด', (d.options || {}).medal || [], '<option value="any"' + (comp.medal === 'any' ? ' selected' : '') + '>ได้เหรียญ</option>') +
+          sel('year', 'ทุกปี', compDistinct('year').reverse()) + sel('sport', 'ทุกชนิดกีฬา', compDistinct('sport')) +
+          '<button type="button" class="btn btn-outline-success btn-sm ms-auto" onclick="exportCompCsv()"><i class="fas fa-file-excel me-1"></i>ส่งออก</button></div>' +
+        '<div class="sd-card" id="cp-table"></div></div>';
+      renderCompTable();
+    }
+    function setCompPage(p) { comp.page = p; renderCompTable(); }
+
+    function compActions(r) {
+      if (!r.canEdit) return '<span class="small text-muted">ดูอย่างเดียว</span>';
+      return '<button type="button" class="btn btn-sm btn-outline-secondary py-0" onclick="editComp(' + r._i + ')">แก้ไข</button> ' +
+        '<button type="button" class="btn btn-sm btn-outline-danger py-0" onclick="deleteComp(' + r._i + ')">ลบ</button>';
+    }
+    function compEventHtml(r) {
+      var u = safeUrl(r.ref);
+      return escapeHtml(r.event) + ' <span class="text-muted">' + escapeHtml(r.year) + '</span>' +
+        '<div class="small text-muted">' + escapeHtml([r.age, r.cls, r.detail].filter(Boolean).join(' · ')) +
+        (u ? ' <a href="' + escapeHtml(u) + '" target="_blank" rel="noopener">แหล่งอ้างอิง</a>' : (r.ref ? ' อ้างอิง: ' + escapeHtml(r.ref) : '')) + '</div>';
+    }
+
+    function renderCompTable() {
+      var box = el('cp-table'); if (!box) return;
+      var list = compFiltered();
+      if (!list.length) { box.innerHTML = '<div class="sd-empty"><i class="fas fa-medal"></i>' + ((comp.data.records || []).length ? 'ไม่พบรายการตามเงื่อนไขที่เลือก' : 'ยังไม่มีข้อมูล กด "+ บันทึกการแข่งขัน" เพื่อเริ่ม') + '</div>'; return; }
+      var people = comp.tab === 'people', items = list;
+      if (people) {
+        var by = {}; items = [];
+        list.forEach(function(r) { var k = r.regId || r.name; if (!by[k]) { by[k] = { key: k, r: r, list: [] }; items.push(by[k]); } by[k].list.push(r); });
+        items.sort(function(a, b) { return b.list.length - a.list.length || compThSort(a.r.name, b.r.name); });
+      }
+      var pages = Math.max(1, Math.ceil(items.length / comp.size)); if (comp.page > pages) comp.page = pages;
+      var from = (comp.page - 1) * comp.size, html;
+      var who = function(r) {
+        return '<td class="wrap"><a href="#" onclick="showCompStudent(' + r._i + '); return false;" class="fw-semibold">' + escapeHtml(compName(r.regId, r.name)) + '</a><div class="small text-muted">' + escapeHtml([r.regId, r.sport].filter(Boolean).join(' · ')) +
+          (r.inRegister ? '' : ' <span class="text-danger">ไม่พบเลขนี้ในทะเบียน</span>') + '</div></td>';
+      };
+      if (people) {
+        html = '<div class="table-responsive"><table class="sd-table"><thead><tr><th>นักเรียน</th><th class="text-center">รายการ</th><th class="text-center">ทีมชาติ</th><th class="text-center">ทอง</th><th class="text-center">เงิน</th><th class="text-center">ทองแดง</th></tr></thead><tbody>' +
+          items.slice(from, from + comp.size).map(function(p) {
+            var n = function(k, v) { var c = p.list.filter(function(r) { return r[k] === v; }).length; return '<td class="text-center">' + (c || '<span class="text-muted">0</span>') + '</td>'; };
+            return '<tr>' + who(p.r) + '<td class="text-center">' + p.list.length + '</td>' + n('under', 'ทีมชาติ') + n('medal', 'เหรียญทอง') + n('medal', 'เหรียญเงิน') + n('medal', 'เหรียญทองแดง') + '</tr>';
+          }).join('');
+      } else {
+        html = '<div class="table-responsive"><table class="sd-table"><thead><tr><th>นักเรียน</th><th>แข่งในนาม</th><th>รายการ</th><th>ผล</th><th></th></tr></thead><tbody>' +
+          items.slice(from, from + comp.size).map(function(r) {
+            return '<tr>' + who(r) + '<td>' + compUnderHtml(r.under) + '</td><td class="wrap" style="min-width:240px">' + compEventHtml(r) + '</td><td>' + compMedalHtml(r.medal) + '</td><td class="text-end text-nowrap">' + compActions(r) + '</td></tr>';
+          }).join('');
+      }
+      html += '</tbody></table></div><div class="px-3 py-2 small text-muted border-top">แสดง ' + (from + 1) + '–' + Math.min(from + comp.size, items.length) + ' จาก ' + items.length + (people ? ' คน' : ' รายการ') + '</div>';
+      if (pages > 1) html += pagerHtml(comp.page, pages, 'setCompPage');
+      box.innerHTML = html;
+    }
+
+    // ---------- ประวัติรายคน ----------
+    function showCompStudent(i) { var r = comp.data.records[i]; if (r) renderCompStudent(r.regId, r.name); }
+    function renderCompStudent(regId, name) {
+      var s = comp.map[regId] || {};
+      var list = (comp.data.records || []).filter(function(r) { return regId ? r.regId === regId : (!r.regId && r.name === name); }).sort(function(a, b) { return String(b.year).localeCompare(String(a.year)) || compThSort(a.event, b.event); });
+      if (!list.length) return renderCompetition();
+      var n = function(m) { return list.filter(function(r) { return r.medal === m; }).length; };
+      comp.student = { regId: regId, name: name };
+      el('admin-title').innerText = 'การแข่งขันกีฬา · ' + compName(regId, name);
+      el('admin-workspace').innerHTML = '<div class="sd-page sch-theme">' +
+        '<div class="d-flex justify-content-between align-items-center mb-3"><button type="button" class="btn btn-sm btn-outline-secondary" onclick="comp.student=\'\'; renderCompetition();"><i class="fas fa-arrow-left me-1"></i>กลับ</button>' +
+          (s.regId ? '<button type="button" class="btn btn-primary btn-sm fw-bold" onclick="showCompForm(comp.student.regId)">+ บันทึกการแข่งขัน</button>' : '') + '</div>' +
+        '<div class="sd-card p-3 mb-3"><div class="fw-bold fs-5">' + escapeHtml(compName(regId, name)) + '</div><div class="small text-muted">' + escapeHtml([regId, s.sport, s.grade, s.site ? discLoc(s.site) : '', s.status].filter(Boolean).join(' · ')) + '</div>' +
+          '<div class="mt-2">ทั้งหมด ' + list.length + ' รายการ · ทอง ' + n('เหรียญทอง') + ' · เงิน ' + n('เหรียญเงิน') + ' · ทองแดง ' + n('เหรียญทองแดง') + '</div></div>' +
+        list.map(function(r) {
+          return '<div class="sd-card p-3 mb-2"><div class="d-flex flex-wrap justify-content-between gap-2"><div>' + compUnderHtml(r.under) + ' ' + (r.medal ? compMedalHtml(r.medal) : '') + '</div><div>' + compActions(r) + '</div></div><div class="mt-2">' + compEventHtml(r) + '</div>' +
+            '<div class="small text-muted">' + escapeHtml(r.sport) + '</div></div>';
+        }).join('') + '</div>';
+      window.scrollTo(0, 0);
+    }
+    function compBack() { if (comp.student) renderCompStudent(comp.student.regId, comp.student.name); else renderCompetition(); }
+
+    // ---------- ฟอร์มบันทึก (เลือกได้หลายคน) / แก้ไข ----------
+    function compEntry(s, src) {
+      var sports = comp.data.options.sport;
+      return { regId: s.regId, sport: (src && src.sport) || (sports.indexOf(s.sport) !== -1 ? s.sport : ''), age: src ? src.age : '', cls: '', medal: src ? src.medal : '', detail: '' };
+    }
+    function showCompForm(regId) {
+      var s = regId ? comp.map[regId] : null;
+      if (!regId) comp.student = '';
+      comp.form = { edit: null, entries: s ? [compEntry(s)] : [] };
+      renderCompForm({ under: '', event: '', year: String(comp.data.currentYear || ''), ref: '' });
+    }
+    function editComp(i) {
+      var r = comp.data.records[i]; if (!r) return;
+      comp.form = { edit: r, entries: [{ regId: r.regId, name: r.name, sport: r.sport, age: r.age, cls: r.cls, medal: r.medal, detail: r.detail }] };
+      renderCompForm(r);
+    }
+    function renderCompForm(v) {
+      var o = comp.data.options, ed = comp.form.edit;
+      el('admin-title').innerText = 'การแข่งขันกีฬา · ' + (ed ? 'แก้ไข' : 'บันทึก');
+      el('admin-workspace').innerHTML = '<div class="sd-page sch-theme" style="max-width:900px">' +
+        '<div class="sd-card p-3 p-md-4 mb-3" style="overflow:visible"><div class="fw-bold mb-3">รายการแข่งขัน</div><div class="row g-3">' +
+          '<div class="col-md-8"><label class="form-label" for="cpf-event">ชื่อรายการ <span class="text-danger">*</span></label><input id="cpf-event" class="form-control" list="cpf-events" maxlength="300" autocomplete="off" placeholder="เช่น กีฬานักเรียนนักศึกษาแห่งชาติ" value="' + escapeHtml(v.event) + '">' +
+            '<datalist id="cpf-events">' + compDistinct('event').map(function(x) { return '<option value="' + escapeHtml(x) + '"></option>'; }).join('') + '</datalist></div>' +
+          '<div class="col-md-4"><label class="form-label" for="cpf-year">ปี (พ.ศ.) <span class="text-danger">*</span></label><input id="cpf-year" class="form-control" inputmode="numeric" maxlength="4" value="' + escapeHtml(v.year) + '"></div>' +
+          '<div class="col-md-4"><label class="form-label" for="cpf-under">แข่งในนาม <span class="text-danger">*</span></label><select id="cpf-under" class="form-select">' + compOpts(o.under, v.under, 'เลือก') + '</select></div>' +
+          '<div class="col-md-8"><label class="form-label" for="cpf-ref">แหล่งอ้างอิง</label><input id="cpf-ref" class="form-control" maxlength="500" placeholder="ลิงก์ข่าว หรือเลขที่ประกาศ (ถ้ามี)" value="' + escapeHtml(v.ref) + '"></div>' +
+        '</div></div>' +
+        '<div class="sd-card p-3 p-md-4 mb-3" style="overflow:visible"><div class="fw-bold mb-1">นักเรียนและผลการแข่งขัน</div>' +
+          '<div class="small text-muted mb-3">ถ้าไม่ได้เหรียญ ให้เว้นช่องผลไว้</div>' +
+          (ed ? '' : '<div class="cp-pick mb-3"><input id="cpf-q" class="form-control" autocomplete="off" aria-label="ค้นหานักเรียน" placeholder="พิมพ์ชื่อหรือเลขทะเบียนเพื่อเพิ่มนักเรียน (เพิ่มได้หลายคน)" oninput="renderCompPick()"><div id="cpf-pick"></div></div>') +
+          '<div id="cpf-entries"></div></div>' +
+        '<div class="d-flex gap-2 mb-4"><button type="button" class="btn btn-primary fw-bold" onclick="saveComp()">บันทึก</button><button type="button" class="btn btn-outline-secondary" onclick="compBack()">ยกเลิก</button></div></div>';
+      renderCompEntries();
+      window.scrollTo(0, 0);
+    }
+    function renderCompPick() {
+      var box = el('cpf-pick'), q = el('cpf-q').value.toLowerCase().trim();
+      if (!q) { box.innerHTML = ''; return; }
+      var hits = (comp.data.students || []).map(function(s, i) { return { s: s, i: i }; }).filter(function(x) { return (x.s.name + ' ' + x.s.regId).toLowerCase().indexOf(q) !== -1; });
+      var rank = function(x) { return !x.s.status || x.s.status === 'กำลังศึกษา' ? 0 : 1; };
+      hits.sort(function(a, b) { return rank(a) - rank(b) || compThSort(a.s.name, b.s.name); });
+      box.innerHTML = '<div class="cp-pop">' + (hits.length ? hits.slice(0, 12).map(function(x) {
+        var s = x.s, has = comp.form.entries.some(function(e) { return s.regId && e.regId === s.regId; }), off = !s.regId || has;
+        return '<button type="button" ' + (off ? 'disabled ' : '') + 'onclick="addCompStudent(' + x.i + ')"><b>' + escapeHtml((s.prefix || '') + s.name) + '</b><span>' + escapeHtml([s.regId || 'ยังไม่มีเลขทะเบียน บันทึกไม่ได้', s.sport, s.site ? 'แห่งที่ ' + s.site : '', s.status && s.status !== 'กำลังศึกษา' ? s.status : '', has ? 'เลือกแล้ว' : ''].filter(Boolean).join(' · ')) + '</span></button>';
+      }).join('') + (hits.length > 12 ? '<div class="small text-muted p-2">พบ ' + hits.length + ' คน พิมพ์เพิ่มเพื่อให้แคบลง</div>' : '') : '<div class="small text-muted p-2">ไม่พบนักเรียน' + (comp.data.scope.all ? '' : 'ในกีฬาและศูนย์ฝึกของคุณ') + '</div>') + '</div>';
+    }
+    function addCompStudent(i) {
+      var s = comp.data.students[i]; if (!s || !s.regId) return;
+      compReadEntries();
+      comp.form.entries.push(compEntry(s));
+      el('cpf-q').value = ''; renderCompPick(); renderCompEntries(); el('cpf-q').focus();
+    }
+    function compReadEntries() {
+      comp.form.entries.forEach(function(e, i) {
+        ['sport', 'age', 'cls', 'medal', 'detail'].forEach(function(k) { var x = el('cpe-' + k + '-' + i); if (x) e[k] = x.value.trim(); });
+      });
+    }
+    function compEntryAct(act, i) {
+      compReadEntries();
+      var a = comp.form.entries, e = a[i];
+      if (act === 'del') a.splice(i, 1);
+      if (act === 'dup') a.splice(i + 1, 0, compEntry(comp.map[e.regId], { sport: e.sport, age: e.age, medal: '' }));
+      if (act === 'all') a.forEach(function(x, n) { if (n) ['age', 'cls', 'medal', 'detail'].forEach(function(k) { x[k] = a[0][k]; }); });
+      renderCompEntries();
+    }
+    function renderCompEntries() {
+      var o = comp.data.options, a = comp.form.entries, ed = comp.form.edit;
+      el('cpf-entries').innerHTML = !a.length ? '<div class="text-muted small py-2">ยังไม่ได้เลือกนักเรียน</div>' : a.map(function(e, i) {
+        var fld = function(k, label, inner, w) { return '<div class="' + w + '"><label class="form-label small mb-1" for="cpe-' + k + '-' + i + '">' + label + '</label>' + inner + '</div>'; };
+        var sel = function(k, list, blank) { return '<select id="cpe-' + k + '-' + i + '" class="form-select form-select-sm">' + compOpts(list, e[k], blank) + '</select>'; };
+        var inp = function(k, max, ph) { return '<input id="cpe-' + k + '-' + i + '" class="form-control form-control-sm" maxlength="' + max + '" placeholder="' + ph + '" value="' + escapeHtml(e[k]) + '">'; };
+        return '<div class="cp-entry"><div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2"><div><b>' + escapeHtml(compName(e.regId, e.name)) + '</b> <span class="small text-muted">' + escapeHtml(e.regId) + '</span></div>' +
+          (ed ? '' : '<div class="d-flex gap-2"><button type="button" class="btn btn-sm btn-outline-secondary py-0" onclick="compEntryAct(\'dup\', ' + i + ')">+ อีกประเภท</button><button type="button" class="btn btn-sm btn-outline-danger py-0" onclick="compEntryAct(\'del\', ' + i + ')">นำออก</button></div>') + '</div>' +
+          '<div class="row g-2">' + fld('sport', 'กีฬา <span class="text-danger">*</span>', sel('sport', o.sport, 'เลือก'), 'col-6 col-md-3') + fld('age', 'รุ่นอายุ (ตอนแข่ง)', sel('age', o.age, 'ไม่ระบุ'), 'col-6 col-md-3') +
+            fld('cls', 'รุ่นน้ำหนัก/ประเภท', inp('cls', 120, 'เช่น 57 กก. / วิ่ง 100 ม.'), 'col-6 col-md-3') + fld('medal', 'ผล', sel('medal', o.medal, 'ไม่ได้เหรียญ'), 'col-6 col-md-3') +
+            fld('detail', 'รายละเอียดผล', inp('detail', 1000, 'เช่น ชนะเลิศ นัดชิงชนะ 3-1'), 'col-12') + '</div>' +
+          (i === 0 && a.length > 1 ? '<button type="button" class="btn btn-link btn-sm px-0 mt-1" onclick="compEntryAct(\'all\', 0)">ใช้รุ่นและผลของคนแรกนี้กับทุกคน</button>' : '') + '</div>';
+      }).join('');
+    }
+
+    function saveComp(force) {
+      compReadEntries();
+      var v = function(id) { return String(el(id).value || '').trim(); }, warn = function(t) { Swal.fire('แจ้งเตือน', t, 'warning'); };
+      var c = { event: v('cpf-event'), year: v('cpf-year'), under: v('cpf-under'), ref: v('cpf-ref') }, f = comp.form;
+      if (!c.event) return warn('กรุณากรอกชื่อรายการแข่งขัน');
+      if (!f.edit && !/^2[5-6]\d\d$/.test(c.year)) return warn('กรุณากรอกปีเป็น พ.ศ. 4 หลัก เช่น 2569');
+      if (!c.under) return warn('กรุณาเลือกว่าแข่งในนามอะไร');
+      if (!f.entries.length) return warn('กรุณาเลือกนักเรียนอย่างน้อย 1 คน');
+      var noSport = f.entries.filter(function(e) { return !e.sport; })[0];
+      if (noSport) return warn('กรุณาเลือกกีฬาของ ' + escapeHtml(compName(noSport.regId, noSport.name)));
+      var rows = f.entries.map(function(e) { return { regId: e.regId, sport: e.sport, age: e.age, cls: e.cls, medal: e.medal, detail: e.detail, event: c.event, year: c.year, under: c.under, ref: c.ref }; });
+      var p = f.edit ? rows[0] : { entries: rows };
+      if (f.edit) { p._row = f.edit._row; p._sig = f.edit._sig; }
+      if (force) p.force = true;
+      callApi('saveCompetition', p, function(res) {
+        if (res.duplicates && res.duplicates.length) {
+          Swal.fire({ title: 'มีรายการนี้อยู่แล้ว', icon: 'warning', html: '<div class="text-start">พบรายการและปีเดียวกันในชีตแล้วของ<ul class="mb-2 mt-1">' + res.duplicates.map(function(d) { return '<li>' + escapeHtml(compName(d.regId, d.name) + (d.cls ? ' (' + d.cls + ')' : '')) + '</li>'; }).join('') + '</ul>ยังไม่ได้บันทึก ถ้าเป็นคนละประเภท ให้กลับไปกรอกช่องประเภทให้ต่างกัน</div>',
+            showCancelButton: true, confirmButtonText: 'บันทึกซ้ำ', cancelButtonText: 'กลับไปแก้ไข' }).then(function(r) { if (r.isConfirmed) saveComp(true); });
+          return;
+        }
+        Swal.fire('สำเร็จ', f.edit ? 'แก้ไขเรียบร้อย' : 'บันทึกแล้ว ' + res.saved + ' รายการ', 'success');
+        loadCompetition(compBack);
+      });
+    }
+
+    // ---------- ลบ : แสดงข้อมูลทุกช่องก่อน และรวมข้อมูลที่ขาดลงในรายการซ้ำที่เหลือ ----------
+    function compSame(a, b) {
+      var z = function(s) { return String(s || '').replace(/\s+/g, '').toLowerCase(); }, loose = function(x, y) { x = z(x); y = z(y); return !x || !y || x === y; };
+      return a.regId === b.regId && z(a.event) === z(b.event) && z(a.year) === z(b.year) && loose(a.age, b.age) && loose(a.cls, b.cls);
+    }
+    function deleteComp(i) {
+      var r = comp.data.records[i]; if (!r) return;
+      var twin = (comp.data.records || []).filter(function(x) { return x !== r && x.canEdit && compSame(x, r); })[0];
+      var fill = twin ? COMP_FIELDS.filter(function(f) { return r[f[0]] && !twin[f[0]]; }) : [];
+      Swal.fire({ title: 'ลบรายการนี้?', icon: 'warning', html: '<div class="text-start small"><table class="table table-sm mb-2">' + COMP_FIELDS.map(function(f) { return '<tr><td class="text-muted text-nowrap">' + f[1] + '</td><td style="word-break:break-word">' + (escapeHtml(r[f[0]]) || '-') + '</td></tr>'; }).join('') + '</table>' +
+          (twin ? '<div class="mb-1">พบรายการซ้ำของคนนี้อีก 1 แถว ซึ่งจะเก็บไว้</div>' : '') +
+          (fill.length ? '<label class="d-flex gap-2"><input type="checkbox" id="cpd-merge" checked> <span>เติมข้อมูลที่แถวนั้นยังขาดก่อนลบ: ' + fill.map(function(f) { return f[1]; }).join(', ') + '</span></label>' : '') + '</div>',
+        showCancelButton: true, confirmButtonText: 'ลบ', cancelButtonText: 'ยกเลิก', confirmButtonColor: '#b3363a',
+        preConfirm: function() { var m = el('cpd-merge'); return { merge: !!(m && m.checked) }; }
+      }).then(function(res) {
+        if (!res.isConfirmed) return;
+        callApi('deleteCompetition', { _row: r._row, _sig: r._sig, mergeTo: res.value.merge ? { _row: twin._row, _sig: twin._sig } : null }, function(out) {
+          Swal.fire('สำเร็จ', 'ลบแล้ว' + (out.merged && out.merged.length ? ' และเติมข้อมูลในรายการที่เหลือ: ' + escapeHtml(out.merged.join(', ')) : ''), 'success');
+          loadCompetition(compBack);
+        });
+      });
+    }
+
+    function exportCompCsv() {
+      var q = function(s) { s = s == null ? '' : String(s); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+      var lines = [COMP_FIELDS.map(function(f) { return q(f[1]); }).join(',')].concat(compFiltered().map(function(r) { return COMP_FIELDS.map(function(f) { return q(r[f[0]]); }).join(','); }));
+      var link = document.createElement('a');
+      link.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' })); link.download = 'การแข่งขันกีฬา.csv';
+      document.body.appendChild(link); link.click(); setTimeout(function() { URL.revokeObjectURL(link.href); link.remove(); }, 500);
+    }
+
     // ======================= จัดการข้อมูลนักเรียน =======================
     var stuMgr = { data: [], sports: [], isAdmin: false, status: 'study', sport: 'all', page: 1, pageSize: 50, pending: false, total: 0 };
     var STU_PREFIXES = ['ด.ช.', 'ด.ญ.', 'นาย', 'นางสาว'];
@@ -2629,6 +2951,7 @@
       { t: 'นักเรียน', keys: ['students', 'studentManage', 'applications'] },
       { t: 'ฝ่ายสนับสนุน', keys: ['injury', 'sportsScience'] },
       { t: 'ฝ่ายปกครอง', keys: ['discipline', 'disciplineAll'] },
+      { t: 'การแข่งขันกีฬา', keys: ['competition', 'competitionAll'] },
       { t: 'เว็บไซต์', keys: ['news', 'achievements', 'banners'] },
       { t: 'งานบริหารทั่วไป', keys: ['assets', 'forms'] },
       { t: 'ระบบ', keys: ['logs'] }
@@ -2648,6 +2971,8 @@
       forms: 'อัปโหลด แก้ไข และลบแบบฟอร์มโรงเรียน (ดาวน์โหลดได้ทุกคนอยู่แล้ว)',
       logs: 'ดูประวัติการใช้งานระบบของผู้ใช้ทุกคน',
       discipline: 'ครูปกครอง: บันทึกความผิดและตัดคะแนนความประพฤติ เฉพาะนักเรียนศูนย์ฝึกของตน (ตามสถานที่ทำงานในข้อมูลบุคลากร) ตัดเกิน 10 คะแนนต้องรออนุมัติ',
+      competition: 'ผู้ฝึกสอน: ดู บันทึก แก้ไข และลบ เฉพาะนักเรียนกีฬาที่ตนดูแลและอยู่ศูนย์ฝึกเดียวกัน (ตามหน้าที่และสถานที่ทำงานในข้อมูลบุคลากร)',
+      competitionAll: 'ดู บันทึก แก้ไข และลบ ได้ทุกคน ทุกกีฬา ทุกศูนย์ฝึก',
       disciplineAll: 'หัวหน้าฝ่ายปกครอง: ดูและบันทึกได้ทุกศูนย์ฝึก อนุมัติ/ยกเลิกรายการ และบันทึกลดโทษ'
     };
     // ชุดสิทธิ์สำเร็จรูปตามงาน (เลือกแล้วยังปรับรายข้อได้ก่อนบันทึก)
@@ -3240,7 +3565,7 @@
     }
 
     // หลังแก้ไขเนื้อหา ให้หน้าเว็บโหลดข้อมูลใหม่ครั้งถัดไป
-    function refreshPublicSoon() { try { appState.publicData = null; } catch (e) {} }
+    function refreshPublicSoon() { try { appState.publicData = null; pubLoadedAt = 0; newsAll.cache = {}; } catch (e) {} }
 
     // =====================================================================
     //   ฟอร์มเขียน/แก้ไขข่าว และผลงาน
@@ -3400,7 +3725,9 @@
     }
     function openPostDetail(module, id) {
       var src = appState.publicData ? (module === 'Achievements' ? appState.publicData.achievements : appState.publicData.news) : [];
-      var p = asArray(src).filter(function(x) { return x.id === id; })[0];
+      src = asArray(src);
+      if (module === 'News') Object.keys(newsAll.cache).forEach(function(k) { src = src.concat(newsAll.cache[k].items); });   // ข่าวเก่าที่โหลดจากหน้ารวมข่าว
+      var p = src.filter(function(x) { return x.id === id; })[0];
       if (p) openPostDetailData(p, false);
     }
     // เฉพาะรายการที่ถึงเวลาเผยแพร่แล้ว
